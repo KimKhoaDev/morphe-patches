@@ -56,7 +56,6 @@ public final class GlassEverywhere {
                 @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
                 @Override public void onActivityDestroyed(Activity activity) { }
             });
-            NezumiLog.hit(Patch.LIQUID_GLASS_EVERYWHERE);
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.e(Patch.LIQUID_GLASS_EVERYWHERE, "GlassEverywhere", "install failed", failure);
         }

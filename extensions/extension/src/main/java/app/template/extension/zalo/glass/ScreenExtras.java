@@ -32,7 +32,6 @@ public final class ScreenExtras {
                 @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
                 @Override public void onActivityDestroyed(Activity activity) { }
             });
-            NezumiLog.hit(Patch.SCREEN_EXTRAS);
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.e(Patch.SCREEN_EXTRAS, "ScreenExtras", "install failed", failure);
         }
