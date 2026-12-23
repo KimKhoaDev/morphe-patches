@@ -32,6 +32,7 @@ public final class ScreenExtras {
                 @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
                 @Override public void onActivityDestroyed(Activity activity) { }
             });
+            app.template.extension.zalo.buglog.Hits.screenExtras();
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.e(Patch.SCREEN_EXTRAS, "ScreenExtras", "install failed", failure);
         }

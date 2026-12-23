@@ -24,7 +24,7 @@ val liquidGlassEverywherePatch = patch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        registerApplied(PatchId.LIQUID_GLASS_EVERYWHERE)
+        registerApplied(PatchId.LIQUID_GLASS_EVERYWHERE, selfReportedHook = true)
         val attach = mainApplicationAttachBaseContext()
         val superIndex = attachBaseContextSuperIndex(attach)
         attach.addInstructions(
@@ -54,7 +54,7 @@ val screenExtrasPatch = patch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        registerApplied(PatchId.SCREEN_EXTRAS)
+        registerApplied(PatchId.SCREEN_EXTRAS, selfReportedHook = true)
         val attach = mainApplicationAttachBaseContext()
         val superIndex = attachBaseContextSuperIndex(attach)
         attach.addInstructions(

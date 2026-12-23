@@ -233,4 +233,12 @@ public final class Hits {
     public static void conversationNotes() {
         NezumiLog.hit(Patch.CONVERSATION_NOTES);
     }
+
+    public static void liquidGlassEverywhere() {
+        NezumiLog.hit(Patch.LIQUID_GLASS_EVERYWHERE);
+    }
+
+    public static void screenExtras() {
+        NezumiLog.hit(Patch.SCREEN_EXTRAS);
+    }
 }

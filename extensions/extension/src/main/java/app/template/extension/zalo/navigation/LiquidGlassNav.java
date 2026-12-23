@@ -142,7 +142,7 @@ public final class LiquidGlassNav {
         private static final int[][] PRESETS = {
             { 0, 18, 24, 18, 60 },
             { DEFAULT_BLUR_DP, DEFAULT_REFRACT_DP, DEFAULT_TINT_LIGHT, DEFAULT_TINT_DARK, DEFAULT_DISPERSION },
-            { 6, 6, 65, 55, 15 },
+            { 8, 6, 65, 55, 15 },
         };
 
         public int blurDp = DEFAULT_BLUR_DP;
