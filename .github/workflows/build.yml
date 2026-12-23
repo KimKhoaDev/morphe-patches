@@ -23,11 +23,14 @@ jobs:
           set -o pipefail
           ./gradlew :extensions:extension:testDebugUnitTest :patches:buildAndroid --no-daemon 2>&1 | tee build.log || {
             grep -E '^e: |error:|FAILED|What went wrong|Test.*FAIL|Exception|Assert' -A3 build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+      - name: Upload mpp artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquid-glass-mpp
+          path: patches/build/libs/patches-*.mpp
+          if-no-files-found: error
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -la patches/build/libs
-          mpp=$(find patches/build/libs -name 'patches-*.mpp' | head -1)
-          out=$(gh release create "liquid-glass-${{ github.run_number }}" "$mpp" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Liquid glass patches #${{ github.run_number }}" --notes "Built from $GITHUB_SHA" 2>&1) || {
-            echo "::error::mpp=[$mpp] $(echo "$out" | tr '\n' ' ') files: $(ls patches/build/libs | tr '\n' ' ')"; exit 1; }
+          gh release create "liquid-glass-${{ github.run_number }}" patches/build/libs/patches-*.mpp --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Liquid glass patches #${{ github.run_number }}" --notes "Built from $GITHUB_SHA"
