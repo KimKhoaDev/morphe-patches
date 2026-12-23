@@ -165,6 +165,8 @@ public final class SearchIndex {
         add(16, "navigation_tabs", "Thanh điều hướng", "Navigation tabs", NezumiSettingsPage.FEATURE_NAVIGATION_TABS, Location.APPEARANCE);
         add(17, "liquid_glass", "Thanh điều hướng kính lỏng", "Liquid glass navigation bar", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.APPEARANCE);
         add(18, "liquid_glass_customize", "Tuỳ chỉnh kính lỏng", "Customize liquid glass", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.APPEARANCE);
+        add(190, "glass_everywhere", "Kính lỏng toàn ứng dụng", "Liquid glass everywhere", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.APPEARANCE);
+        add(191, "screen_extras", "Màn hình", "Screen extras", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.APPEARANCE);
         add(19, "app_icon", "Biểu tượng ứng dụng", "App icon", NezumiSettingsPage.FEATURE_APP_ICON, Location.APPEARANCE);
         add(20, "app_name", "Tên ứng dụng", "App name", NezumiSettingsPage.FEATURE_APP_ICON, Location.APPEARANCE);
         add(21, "accent_switch", "Tùy chỉnh màu chủ đạo", "Custom accent color", NezumiSettingsPage.FEATURE_ACCENT_COLOR, Location.APPEARANCE);

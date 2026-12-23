@@ -114,6 +114,14 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV);
     }
 
+    public static void attachGlassEverywhere(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE);
+    }
+
+    public static void attachScreenExtras(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_SCREEN_EXTRAS);
+    }
+
     public static void attachModernUi(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MODERN_UI);
     }
@@ -203,6 +211,8 @@ public final class NezumiSettings {
             case "attachNavigationTabs": return NezumiSettingsPage.FEATURE_NAVIGATION_TABS;
             case "attachConversationLabels": return NezumiSettingsPage.FEATURE_CONVERSATION_LABELS;
             case "attachLiquidGlassNav": return NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV;
+            case "attachGlassEverywhere": return NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE;
+            case "attachScreenExtras": return NezumiSettingsPage.FEATURE_SCREEN_EXTRAS;
             case "attachModernUi": return NezumiSettingsPage.FEATURE_MODERN_UI;
             case "attachCustomFont": return NezumiSettingsPage.FEATURE_CUSTOM_FONT;
             case "attachAppIcon": return NezumiSettingsPage.FEATURE_APP_ICON;

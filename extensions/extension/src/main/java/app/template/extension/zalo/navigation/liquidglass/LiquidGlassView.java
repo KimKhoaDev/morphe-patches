@@ -26,7 +26,6 @@
  */
 package app.template.extension.zalo.navigation.liquidglass;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -36,12 +35,12 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.view.Choreographer;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
 /**
@@ -104,8 +103,15 @@ public class LiquidGlassView extends FrameLayout {
     private float touchX;
     private float touchY;
     private boolean pressed;
-    private ValueAnimator pressAnimator;
+    private final Spring pressSpring = new Spring(300f, 0.5f);
+    private float pressTarget;
+    private float downX;
+    private float downY;
+    private boolean springRunning;
+    private long lastFrame;
+    private final Choreographer.FrameCallback springFrame = this::step;
 
+    private KyantRenderer kyant;
     private GlassLensRenderer lensRenderer;
     private HardwareBackdropBlur hardwareBlur;
     private final GlassLensRenderer.LensParams lensParams = new GlassLensRenderer.LensParams();
@@ -326,6 +332,8 @@ public class LiquidGlassView extends FrameLayout {
         if (getWidth() <= 0 || getHeight() <= 0) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && tryDrawLens(canvas)) {
             if (lensHairline) drawHairline(canvas);
+            kyant.highlight(canvas, this, clipPath, effectiveRadius(), specStrength);
+            kyant.glow(canvas, this, clipPath, touchX, touchY, pressDepth);
             return;
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && tryDrawBlur(canvas)) {
@@ -342,60 +350,12 @@ public class LiquidGlassView extends FrameLayout {
         return hardwareBlur.draw(canvas, this, quantize(blurRadius, 2f), saturation, clipPath);
     }
 
+    /** Kyant's pipeline: vibrancy, blur, lens, then the surface colour. */
     private boolean tryDrawLens(Canvas canvas) {
-        if (lensRenderer == null) lensRenderer = new GlassLensRenderer();
-        if (!lensRenderer.isAvailable()) return false;
-        float w = getWidth();
-        float h = getHeight();
-        float halfW = Math.max(1f, w / 2f);
-        float halfH = Math.max(1f, h / 2f);
-        float radius = Math.max(0f, Math.min(cornerRadius, Math.min(halfW, halfH)));
-
-        // Size-adaptive clamp of bevel, refraction and rim band (the defaults suit large panels).
-        float minDim = 2f * Math.min(halfW, halfH);
-        float refPx = ADAPTIVE_REF_DP * getResources().getDisplayMetrics().density;
-        float refractCap = ADAPTIVE_REFRACT_RATIO * minDim * Math.min(1f, minDim / refPx);
-
-        GlassLensRenderer.LensParams p = lensParams;
-        p.blurRadius = quantize(blurRadius, 2f);
-        p.shapeCX = w / 2f;
-        p.shapeCY = h / 2f;
-        p.shapeHW = halfW;
-        p.shapeHH = halfH;
-        p.radiusTL = radius;
-        p.radiusTR = radius;
-        p.radiusBR = radius;
-        p.radiusBL = radius;
-        if (adaptiveLens) {
-            p.bevel = Math.max(2f, Math.min(bevelWidth, minDim * ADAPTIVE_BEVEL_RATIO));
-            p.refract = Math.min(refractionHeight, refractCap);
-            p.rimBandMax = Math.max(2f, Math.min(RIM_BAND_MAX_PX, minDim * ADAPTIVE_RIM_RATIO));
-        } else {
-            p.bevel = Math.max(2f, Math.min(bevelWidth, minDim * 0.5f));
-            p.refract = refractionHeight;
-            p.rimBandMax = RIM_BAND_MAX_PX;
-        }
-        p.falloff = quantize(refractionFalloff, 100f);
-        p.dispersion = dispersion;
-        p.lightX = LIGHT_X;
-        p.lightY = LIGHT_Y;
-        p.spec = specStrength;
-        p.tint = glassTint;
-        p.saturation = saturation;
-        float press = quantize(pressDepth, 100f);
-        p.press = press;
-        p.touchAmp = pressed || press > 0f ? press : 0f;
-        p.touchX = quantize(touchX, 2f);
-        p.touchY = quantize(touchY, 2f);
-
-        int margin = lensMargin(p.blurRadius);
-        return lensRenderer.draw(canvas, this, p, margin);
-    }
-
-    /** Recording outset: about 3 sigma of blur pull-in, 16px aligned to limit effect rebuilds. */
-    private static int lensMargin(float blur) {
-        float need = Math.max(blur * 3f, 32f);
-        return Math.max(32, (((int) need + 15) / 16) * 16);
+        if (kyant == null) kyant = new KyantRenderer();
+        float press = Math.max(0f, pressDepth);
+        return kyant.draw(canvas, this, clipPath, effectiveRadius(), quantize(blurRadius, 2f),
+            refractionHeight * (1f + 0.25f * press), dispersion > 0f, saturation / 100f, glassTint);
     }
 
     private static float quantize(float value, float steps) {
@@ -427,6 +387,8 @@ public class LiquidGlassView extends FrameLayout {
                 case MotionEvent.ACTION_DOWN:
                     touchX = event.getX();
                     touchY = event.getY();
+                    downX = touchX;
+                    downY = touchY;
                     pressed = true;
                     animatePress(true);
                     break;
@@ -447,17 +409,42 @@ public class LiquidGlassView extends FrameLayout {
         return super.dispatchTouchEvent(event);
     }
 
+    /** Underdamped spring (stiffness 300, damping ratio 0.5), as InteractiveHighlight uses. */
     private void animatePress(boolean down) {
-        if (pressAnimator != null) pressAnimator.cancel();
-        ValueAnimator animator = ValueAnimator.ofFloat(pressDepth, down ? 1f : 0f);
-        animator.setDuration(down ? 180 : 320);
-        animator.setInterpolator(new DecelerateInterpolator());
-        animator.addUpdateListener(animation -> {
-            pressDepth = (Float) animation.getAnimatedValue();
-            invalidate();
-        });
-        pressAnimator = animator;
-        animator.start();
+        pressTarget = down ? 1f : 0f;
+        if (springRunning) return;
+        springRunning = true;
+        lastFrame = 0;
+        Choreographer.getInstance().postFrameCallback(springFrame);
+    }
+
+    private void step(long nanos) {
+        float dt = lastFrame == 0 ? 1f / 60f : Math.min(0.032f, (nanos - lastFrame) / 1e9f);
+        lastFrame = nanos;
+        pressSpring.step(pressTarget, dt);
+        pressDepth = pressSpring.value;
+        applyDeformation();
+        invalidate();
+        if (pressSpring.settled(pressTarget)) {
+            pressDepth = pressSpring.value = pressTarget;
+            applyDeformation();
+            springRunning = false;
+        } else {
+            Choreographer.getInstance().postFrameCallback(springFrame);
+        }
+    }
+
+    /** LiquidButton's press swell and finger-direction stretch. */
+    private void applyDeformation() {
+        if (getWidth() <= 0 || getHeight() <= 0) return;
+        float four = 4f * getResources().getDisplayMetrics().density;
+        float max = Math.max(getWidth(), getHeight());
+        float scale = 1f + four / max * pressDepth;
+        float stretch = four / getHeight() * pressDepth;
+        float dx = (touchX - downX) / max;
+        float dy = (touchY - downY) / max;
+        setScaleX(scale + stretch * Math.min(1f, Math.abs(dx)) * 0.5f);
+        setScaleY(scale + stretch * Math.min(1f, Math.abs(dy)) * 0.5f);
     }
 
     // ==================== lifecycle ====================
@@ -481,12 +468,17 @@ public class LiquidGlassView extends FrameLayout {
         }
         registeredObserver = null;
         removeCallbacks(settledRedraw);
-        if (pressAnimator != null) pressAnimator.cancel();
-        pressAnimator = null;
+        Choreographer.getInstance().removeFrameCallback(springFrame);
+        springRunning = false;
+        pressSpring.value = pressSpring.velocity = 0f;
+        setScaleX(1f);
+        setScaleY(1f);
         pressDepth = 0f;
         pressed = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && lensRenderer != null) lensRenderer.release();
         lensRenderer = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && kyant != null) kyant.release();
+        kyant = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hardwareBlur != null) hardwareBlur.release();
         hardwareBlur = null;
     }

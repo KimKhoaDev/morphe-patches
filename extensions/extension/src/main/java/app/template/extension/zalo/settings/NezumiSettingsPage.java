@@ -132,11 +132,13 @@ public final class NezumiSettingsPage {
     static final long FEATURE_GROUP_NOTIFICATIONS = 1L << 36;
     static final long FEATURE_COLLAPSE_CHAT_HEADER = 1L << 37;
     static final long FEATURE_ME_TAB = 1L << 38;
+    static final long FEATURE_GLASS_EVERYWHERE = 1L << 39;
+    static final long FEATURE_SCREEN_EXTRAS = 1L << 40;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
     static final long FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
-        | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
+        | FEATURE_MODERN_UI | FEATURE_GLASS_EVERYWHERE | FEATURE_SCREEN_EXTRAS | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
 
     static void attach(View root, View anchor, long feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -1093,6 +1095,16 @@ public final class NezumiSettingsPage {
             });
             customizeItem[0] = addLiquidGlassCustomizeRow(glassGroup, context, darkMode, vietnamese);
             customizeItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.LIQUID_GLASS_NAV, true) ? View.VISIBLE : View.GONE);
+        }
+        if ((features & FEATURE_GLASS_EVERYWHERE) != 0) {
+            View row = SearchIndex.row(context, SearchIndex.of("glass_everywhere"), ZaloUi.icon(context, "setting", darkMode), true, darkMode, null);
+            row.setOnClickListener(view -> app.template.extension.zalo.glass.GlassStudio.showGlass(context, darkMode, vietnamese));
+            list.addView(row);
+        }
+        if ((features & FEATURE_SCREEN_EXTRAS) != 0) {
+            View row = SearchIndex.row(context, SearchIndex.of("screen_extras"), ZaloUi.icon(context, "setting", darkMode), true, darkMode, null);
+            row.setOnClickListener(view -> app.template.extension.zalo.glass.GlassStudio.showScreen(context, darkMode, vietnamese));
+            list.addView(row);
         }
         if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Màu sắc & phông chữ" : "Colors & font", darkMode);

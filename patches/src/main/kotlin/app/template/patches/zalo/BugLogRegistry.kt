@@ -60,6 +60,8 @@ internal object PatchId {
     const val HIDE_TEXT_TYPING = "hide-text-typing"
     const val HIDE_ZALO_VIDEO_ADS = "hide-zalo-video-ads"
     const val KEEP_RECALLED_MESSAGES = "keep-recalled-messages"
+    const val LIQUID_GLASS_EVERYWHERE = "liquid-glass-everywhere"
+    const val SCREEN_EXTRAS = "screen-extras"
     const val LIQUID_GLASS_NAVIGATION_BAR = "liquid-glass-navigation-bar"
     const val MARK_AS_READ_FROM_NOTIFICATIONS = "mark-as-read-from-notifications"
     const val MESSAGE_INPUT_LINES = "message-input-lines"

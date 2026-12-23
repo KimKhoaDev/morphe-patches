@@ -71,12 +71,12 @@ public final class LiquidGlassNav {
      * tint straight over the backdrop, so anything much above a quarter hides the refraction and
      * reads as frosted plastic.
      */
-    private static final int GLASS_TINT_ALPHA_DARK = 0x48;
-    private static final int GLASS_TINT_ALPHA_LIGHT = 0x60;
+    private static final int GLASS_TINT_ALPHA_DARK = 0x66;
+    private static final int GLASS_TINT_ALPHA_LIGHT = 0x66;
     /** Fixed lens shape (not user settings): rim band, refraction profile and colour boost. */
     private static final float LENS_BEVEL_DP = 18f;
     private static final float LENS_FALLOFF = 1.5f;
-    private static final float LENS_SATURATION = 160f;
+    private static final float LENS_SATURATION = 150f;
     /** Tint alpha of the plain fill below API 31 (no blur, so it must carry readability alone). */
     private static final int FLAT_TINT_ALPHA = 0xEB;
     private static final int LIGHT_BOTTOM_NAV = 0xFFFAFBFC;
@@ -125,11 +125,11 @@ public final class LiquidGlassNav {
         public static final int MAX_REFRACT_DP = 24;
         public static final int MAX_TINT = 80;
         public static final int MAX_DISPERSION = 100;
-        public static final int DEFAULT_BLUR_DP = 2;
-        public static final int DEFAULT_REFRACT_DP = 14;
+        public static final int DEFAULT_BLUR_DP = 8;
+        public static final int DEFAULT_REFRACT_DP = 24;
         /** 0x60 / 255 and 0x48 / 255, rounded to whole percent. */
-        public static final int DEFAULT_TINT_LIGHT = 38;
-        public static final int DEFAULT_TINT_DARK = 28;
+        public static final int DEFAULT_TINT_LIGHT = 40;
+        public static final int DEFAULT_TINT_DARK = 40;
         /** Percent of {@link #FULL_DISPERSION}; 44 % = 0.22. */
         public static final int DEFAULT_DISPERSION = 44;
         /** Shader dispersion at 100 %. */
