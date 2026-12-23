@@ -340,6 +340,8 @@ public final class LiquidGlassNav {
         private final int[] overlayIds;
         private LiquidGlassView glass;
         private GlassTabIndicator indicator;
+        private View kyant;
+        private boolean kyantTried;
         private int inset;
         private boolean walkPending;
         private ViewTreeObserver observer;
@@ -485,6 +487,7 @@ public final class LiquidGlassNav {
                     glass.setLayoutParams(margins);
                 }
             }
+            placeKyant();
             if (inset != bottomInset) {
                 inset = bottomInset;
                 scheduleWalk();
@@ -519,6 +522,33 @@ public final class LiquidGlassNav {
             }
             int visibility = shown ? View.INVISIBLE : View.VISIBLE;
             if (glass.getVisibility() != visibility) glass.setVisibility(visibility);
+            if (kyant != null && kyant.getVisibility() != visibility) kyant.setVisibility(visibility);
+        }
+
+        /** Once the tabs are laid out, puts the Compose bar over the (then hidden) glass pill. */
+        private void attachKyant() {
+            if (kyant != null || kyantTried || tab.getWidth() <= 0) return;
+            kyantTried = true;
+            View bar = KyantTabs.create(tab, pager, baseColor(frame, tab.getContext()));
+            if (bar == null) return;
+            kyant = bar;
+            // Still laid out, so its tab views keep their size and badges for the new bar to draw.
+            glass.setAlpha(0f);
+            frame.addView(bar, frame.indexOfChild(glass) + 1, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(frame, 96), Gravity.BOTTOM));
+            placeKyant();
+        }
+
+        /** Centres the 96dp Compose view on the pill. */
+        private void placeKyant() {
+            if (kyant == null) return;
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) kyant.getLayoutParams();
+            int bottom = Math.max(0, inset) + bottomGap - (dp(frame, 96) - barHeight) / 2;
+            bottom = Math.max(0, bottom);
+            if (params.bottomMargin != bottom) {
+                params.bottomMargin = bottom;
+                kyant.setLayoutParams(params);
+            }
         }
 
         private void scheduleWalk() {
@@ -534,6 +564,7 @@ public final class LiquidGlassNav {
          */
         private void walkPages() {
             walkPending = false;
+            attachKyant();
             try {
                 if (pager.getHeight() <= 0) return;
                 pager.getLocationOnScreen(location);

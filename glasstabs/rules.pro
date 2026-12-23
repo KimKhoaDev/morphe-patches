@@ -1,0 +1,5 @@
+-dontobfuscate
+-dontwarn **
+-keep class app.template.glasstabs.GlassTabsEntry { public static *; }
+-keepclassmembers class * extends kotlinx.coroutines.internal.MainDispatcherFactory { *; }
+-keep class kotlinx.coroutines.android.AndroidDispatcherFactory { *; }

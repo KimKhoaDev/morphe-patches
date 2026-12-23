@@ -197,12 +197,15 @@ public final class GlassEverywhere {
         }
         float density = view.getResources().getDisplayMetrics().density;
         // Small controls only; swelling a whole list row or page reads as a glitch.
-        return view.isClickable() && view.getHeight() <= 72 * density && view.getWidth() <= 200 * density
+        return view.isClickable() && view.getHeight() <= 72 * density && view.getWidth() <= 360 * density
             ? view : null;
     }
 
+    /** LiquidButton's press: 4dp swell, a tanh-damped pull toward the finger and a glow under it. */
     private static final class TouchCallback extends ForwardingCallback {
         private View held;
+        private GradientDrawable glow;
+        private float startX, startY, baseX, baseY;
 
         TouchCallback(Window.Callback target) {
             super(target);
@@ -211,20 +214,47 @@ public final class GlassEverywhere {
         @Override
         public boolean dispatchTouchEvent(MotionEvent event) {
             try {
-                int action = event.getActionMasked();
-                if (action == MotionEvent.ACTION_DOWN && target instanceof Activity
-                        && NezumiPrefs.bool((Activity) target, PHYSICS, true)) {
-                    held = clickableAt(((Activity) target).getWindow().getDecorView(),
-                        event.getRawX(), event.getRawY());
-                    if (held != null) springTo(held, 1.05f);
-                } else if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && held != null) {
-                    springTo(held, 1f);
-                    held = null;
-                }
+                press(event);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.swallowedOnce(Patch.LIQUID_GLASS_EVERYWHERE, "GlassEverywhere", "touch failed", failure);
             }
             return super.dispatchTouchEvent(event);
+        }
+
+        private void press(MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN && target instanceof Activity
+                    && NezumiPrefs.bool((Activity) target, PHYSICS, true)) {
+                held = clickableAt(((Activity) target).getWindow().getDecorView(), event.getRawX(), event.getRawY());
+                if (held == null || held.getHeight() <= 0) return;
+                startX = event.getRawX();
+                startY = event.getRawY();
+                baseX = held.getTranslationX();
+                baseY = held.getTranslationY();
+                float density = held.getResources().getDisplayMetrics().density;
+                int[] at = new int[2];
+                held.getLocationOnScreen(at);
+                glow = new GradientDrawable();
+                glow.setShape(GradientDrawable.RECTANGLE);
+                glow.setCornerRadius(held.getHeight() / 2f);
+                glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+                glow.setColors(new int[] {0x40FFFFFF, 0x10FFFFFF});
+                glow.setGradientRadius(Math.max(1f, Math.min(held.getWidth(), held.getHeight()) * 1.5f));
+                glow.setGradientCenter((startX - at[0]) / held.getWidth(), (startY - at[1]) / held.getHeight());
+                glow.setBounds(0, 0, held.getWidth(), held.getHeight());
+                held.getOverlay().add(glow);
+                springTo(held, 1f + Math.min(0.2f, 4f * density / held.getHeight()));
+            } else if (held != null && action == MotionEvent.ACTION_MOVE) {
+                float max = Math.max(1, Math.min(held.getWidth(), held.getHeight()));
+                held.setTranslationX(baseX + max * (float) Math.tanh(0.05f * (event.getRawX() - startX) / max));
+                held.setTranslationY(baseY + max * (float) Math.tanh(0.05f * (event.getRawY() - startY) / max));
+            } else if (held != null && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
+                held.getOverlay().remove(glow);
+                held.setTranslationX(baseX);
+                held.setTranslationY(baseY);
+                springTo(held, 1f);
+                held = null;
+            }
         }
     }
 }

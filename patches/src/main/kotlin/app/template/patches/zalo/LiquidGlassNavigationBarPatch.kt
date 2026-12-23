@@ -13,6 +13,7 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -39,6 +40,8 @@ private object MainTabInsetsFingerprint : Fingerprint(
         methodCall(definingClass = "Landroid/view/View;", name = "setLayoutParams"),
     ),
 )
+
+private object LiquidGlassNavResources
 
 @Suppress("unused")
 val liquidGlassNavigationBarPatch = patch(
@@ -88,6 +91,13 @@ val liquidGlassNavigationBarPatch = patch(
         // 3. Wrap: before onCreateView returns the inflated MainTabFrameLayout, move the tab bar into
         //    the glass view.
         hookMainTabCreated(PatchId.LIQUID_GLASS_NAVIGATION_BAR, "$LIQUID_GLASS_NAV->wrap(Landroid/view/View;)V")
+
+        // The Compose tab bar, built from glasstabs/ by CI; without it the extension keeps the old pill.
+        LiquidGlassNavResources::class.java.getResourceAsStream("/nezumi/glasstabs.dex")?.use { dex ->
+            val target = resourceFile("assets/nezumi_glasstabs.dex")
+            target.parentFile.mkdirs()
+            target.writeBytes(dex.readBytes())
+        }
 
         attachNezumiSettings("attachLiquidGlassNav")
     }
