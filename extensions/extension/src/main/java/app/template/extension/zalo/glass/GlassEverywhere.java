@@ -209,7 +209,7 @@ public final class GlassEverywhere {
         private float baseX;
         private float baseY;
         private GradientDrawable glow;
-        private float startX, startY, baseX, baseY;
+        private float startX, startY;
 
         TouchCallback(Window.Callback target) {
             super(target);
