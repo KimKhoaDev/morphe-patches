@@ -18,8 +18,7 @@ public final class GlassStudio {
     public static void showGlass(Context context, boolean dark, boolean vi) {
         Dialog page = ZaloUi.page(context, vi ? "Kính lỏng toàn ứng dụng" : "Liquid glass everywhere", dark);
         LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
-        toggle(list, context, dark, vi ? "Hộp thoại kính" : "Glass dialogs and sheets", GlassEverywhere.DIALOGS, true);
-        toggle(list, context, dark, vi ? "Thanh kính" : "Glass bars", GlassEverywhere.BARS, true);
+        toggle(list, context, dark, vi ? "Hộp thoại kính" : "Glass dialogs", GlassEverywhere.DIALOGS, true);
         toggle(list, context, dark, vi ? "Nút đàn hồi" : "Springy buttons", GlassEverywhere.PHYSICS, true);
         slider(list, context, dark, vi ? "Độ mờ nền" : "Background blur (Android 12+)", GlassEverywhere.BLUR, 24, 0, 60);
         slider(list, context, dark, vi ? "Độ đục" : "Surface opacity %", GlassEverywhere.OPACITY, 72, 40, 100);

@@ -9,7 +9,7 @@ import app.morphe.patcher.patch.patch
 @Suppress("unused")
 val liquidGlassEverywherePatch = patch(
     name = "Liquid glass everywhere",
-    description = "Glass dialogs, sheets and bars with springy buttons across the app.",
+    description = "Glass dialogs and springy buttons across the app.",
     default = true,
 ) {
     compatibleWith(Compatibility(

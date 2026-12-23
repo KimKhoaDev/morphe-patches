@@ -27,14 +27,12 @@ import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.settings.NezumiPrefs;
 
 /**
- * App-wide glass: dialogs and bottom sheets get a frosted window with a lit rim, bars get a glass
- * surface, and every small control swells and springs back under the finger.
+ * App-wide glass: dialogs get a frosted window with a lit rim, and every small control swells and springs back under the finger.
  */
 public final class GlassEverywhere {
     private GlassEverywhere() { }
 
     public static final String DIALOGS = "glass_all_dialogs";
-    public static final String BARS = "glass_all_bars";
     public static final String PHYSICS = "glass_all_physics";
     public static final String BLUR = "glass_all_blur";
     public static final String OPACITY = "glass_all_opacity";
@@ -86,7 +84,6 @@ public final class GlassEverywhere {
 
     private static void scan(Activity activity, View decor) {
         try {
-            if (NezumiPrefs.bool(activity, BARS, true)) styleBars(decor, 0);
             if (NezumiPrefs.bool(activity, DIALOGS, true)) {
                 for (View root : windowRoots()) {
                     if (root != decor) styleWindow(root);
@@ -148,19 +145,6 @@ public final class GlassEverywhere {
             if (found != null) return found;
         }
         return null;
-    }
-
-    private static void styleBars(View view, int depth) {
-        String name = view.getClass().getSimpleName();
-        if ((name.contains("ActionBar") || name.contains("Snackbar") || name.contains("BottomSheetLayout"))
-                && view.getBackground() != null && !DONE.containsKey(view)) {
-            DONE.put(view, true);
-            view.setBackground(surface(view.getContext(), 0f));
-            return;
-        }
-        if (depth > 14 || !(view instanceof ViewGroup)) return;
-        ViewGroup group = (ViewGroup) view;
-        for (int i = 0; i < group.getChildCount(); i++) styleBars(group.getChildAt(i), depth + 1);
     }
 
     private static Drawable surface(Context context, float radius) {
@@ -232,7 +216,7 @@ public final class GlassEverywhere {
                         && NezumiPrefs.bool((Activity) target, PHYSICS, true)) {
                     held = clickableAt(((Activity) target).getWindow().getDecorView(),
                         event.getRawX(), event.getRawY());
-                    if (held != null) springTo(held, 1.12f);
+                    if (held != null) springTo(held, 1.05f);
                 } else if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && held != null) {
                     springTo(held, 1f);
                     held = null;
