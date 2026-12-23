@@ -204,6 +204,10 @@ public final class GlassEverywhere {
     /** LiquidButton's press: 4dp swell, a tanh-damped pull toward the finger and a glow under it. */
     private static final class TouchCallback extends ForwardingCallback {
         private View held;
+        private float downX;
+        private float downY;
+        private float baseX;
+        private float baseY;
         private GradientDrawable glow;
         private float startX, startY, baseX, baseY;
 

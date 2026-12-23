@@ -25,6 +25,15 @@ jobs:
           test "$(unzip -Z1 "$apk" 'classes*.dex' | wc -l)" = 1
           mkdir -p patches/src/main/resources/nezumi
           unzip -p "$apk" classes.dex > patches/src/main/resources/nezumi/glasstabs.dex
+      - name: Build the Compose tab bar dex
+        run: |
+          set -o pipefail
+          ./gradlew -p glasstabs assembleRelease --no-daemon 2>&1 | tee tabs.log || {
+            grep -E '^e: |error:|FAILED|What went wrong|Exception' -A3 tabs.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+          apk=$(ls glasstabs/build/outputs/apk/release/*.apk | head -1)
+          test "$(unzip -Z1 "$apk" 'classes*.dex' | wc -l)" = 1
+          mkdir -p patches/src/main/resources/nezumi
+          unzip -p "$apk" classes.dex > patches/src/main/resources/nezumi/glasstabs.dex
       - name: Test and build
         env:
           GITHUB_TOKEN: ${{ github.token }}

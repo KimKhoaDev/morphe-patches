@@ -22,6 +22,9 @@ android {
     lint { checkReleaseBuilds = false }
 }
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.lifecycle:lifecycle-runtime:2.9.4")
+    implementation("androidx.savedstate:savedstate:1.3.3")
     implementation("io.github.kyant0:backdrop:2.0.2")
     implementation("io.github.kyant0:shapes:1.2.1")
     implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
