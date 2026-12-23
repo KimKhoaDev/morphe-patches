@@ -26,4 +26,8 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "liquid-glass-${{ github.run_number }}" patches/build/libs/patches-*.mpp --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Liquid glass patches #${{ github.run_number }}" --notes "Built from $GITHUB_SHA"
+        run: |
+          ls -la patches/build/libs
+          mpp=$(find patches/build/libs -name 'patches-*.mpp' | head -1)
+          out=$(gh release create "liquid-glass-${{ github.run_number }}" "$mpp" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Liquid glass patches #${{ github.run_number }}" --notes "Built from $GITHUB_SHA" 2>&1) || {
+            echo "::error::mpp=[$mpp] $(echo "$out" | tr '\n' ' ') files: $(ls patches/build/libs | tr '\n' ' ')"; exit 1; }
