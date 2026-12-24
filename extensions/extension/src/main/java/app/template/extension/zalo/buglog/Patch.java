@@ -75,7 +75,7 @@ public enum Patch {
     GROUP_NOTIFICATIONS_BY_CONVERSATION("group-notifications-by-conversation", "chat.GroupNotifications"),
     COLLAPSE_CHAT_HEADER_BUTTONS("collapse-chat-header-buttons", "chat.ChatHeaderCollapse"),
     CONVERSATION_NOTES("conversation-notes", "notes."),
-    LIQUID_GLASS_EVERYWHERE("liquid-glass-everywhere", "glass.GlassEverywhere", "glass.GlassStudio", "glass.ForwardingCallback"),
+    LIQUID_GLASS_EVERYWHERE("liquid-glass-everywhere", "glass.GlassEverywhere", "glass.GlassStudio", "glass.Motion"),
     SCREEN_EXTRAS("screen-extras", "glass.ScreenExtras");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";

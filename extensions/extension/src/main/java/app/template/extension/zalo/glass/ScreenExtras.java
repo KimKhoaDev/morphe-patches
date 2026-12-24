@@ -18,6 +18,9 @@ public final class ScreenExtras {
 
     public static final String PRIVACY = "screen_privacy";
     public static final String AWAKE = "screen_awake";
+    public static final String GRAY = "screen_gray";
+    public static final String WARM = "screen_warm";
+    public static final String IMMERSIVE = "screen_immersive";
     public static final String SMOOTH = "screen_high_refresh";
 
     public static void install(Context context) {
@@ -45,6 +48,27 @@ public final class ScreenExtras {
             // Only added when enabled, so flags Zalo sets itself are never cleared.
             if (NezumiPrefs.bool(activity, PRIVACY, false)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
             if (NezumiPrefs.bool(activity, AWAKE, false)) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            boolean gray = NezumiPrefs.bool(activity, GRAY, false);
+            boolean warm = NezumiPrefs.bool(activity, WARM, false);
+            if (gray || warm) {
+                android.graphics.ColorMatrix matrix = new android.graphics.ColorMatrix();
+                if (gray) matrix.setSaturation(0f);
+                if (warm) {
+                    android.graphics.ColorMatrix tint = new android.graphics.ColorMatrix();
+                    tint.setScale(1f, 0.88f, 0.68f, 1f);
+                    matrix.postConcat(tint);
+                }
+                android.graphics.Paint paint = new android.graphics.Paint();
+                paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(matrix));
+                window.getDecorView().setLayerType(android.view.View.LAYER_TYPE_HARDWARE, paint);
+            }
+            if (NezumiPrefs.bool(activity, IMMERSIVE, false)
+                    && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
+                    && window.getInsetsController() != null) {
+                window.getInsetsController().setSystemBarsBehavior(
+                    android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                window.getInsetsController().hide(android.view.WindowInsets.Type.navigationBars());
+            }
             if (NezumiPrefs.bool(activity, SMOOTH, false)) {
                 Display display = window.getWindowManager().getDefaultDisplay();
                 float best = 0f;
