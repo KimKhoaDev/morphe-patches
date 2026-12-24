@@ -59,7 +59,7 @@ public final class GlassHeaderDrawable extends Drawable {
         Canvas recording = node.beginRecording(width, height);
         try {
             recording.drawColor(baseColor);
-            recording.translate(there[0] - here[0] - side, there[1] - here[1] - top);
+            recording.translate(there[0] - here[0] - side - source.getScrollX(), there[1] - here[1] - top - source.getScrollY());
             source.draw(recording);
         } finally {
             node.endRecording();

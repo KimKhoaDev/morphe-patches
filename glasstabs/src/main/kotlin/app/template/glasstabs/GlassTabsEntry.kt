@@ -103,6 +103,10 @@ object GlassTabsEntry {
         val here = IntArray(2)
         val there = IntArray(2)
         view.setContent {
+            // Re-read the page on every screen frame, so the glass can never show an old picture.
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                while (true) androidx.compose.runtime.withFrameNanos { frame.intValue++ }
+            }
             val backdrop = rememberLayerBackdrop()
             Box(Modifier.fillMaxSize().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                 // Zalo's page, recorded for the glass to refract; never shown a second time.
@@ -119,7 +123,11 @@ object GlassTabsEntry {
                             drawIntoCanvas { canvas ->
                                 val native = canvas.nativeCanvas
                                 val save = native.save()
-                                native.translate((there[0] - here[0]).toFloat(), (there[1] - here[1]).toFloat())
+                                // View.draw ignores the view's own scroll, which on a pager is the current page.
+                                native.translate(
+                                    (there[0] - here[0] - source.scrollX).toFloat(),
+                                    (there[1] - here[1] - source.scrollY).toFloat()
+                                )
                                 source.draw(native)
                                 native.restoreToCount(save)
                             }
