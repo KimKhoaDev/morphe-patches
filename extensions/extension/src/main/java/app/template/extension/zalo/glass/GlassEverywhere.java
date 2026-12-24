@@ -206,6 +206,17 @@ public final class GlassEverywhere {
     }
 
     /** LiquidButton's press: 4dp swell, a tanh-damped pull toward the finger and a glow under it. */
+    /** Lets a swelling button draw past its containers instead of being cut at their edges. */
+    private static void unclip(View view) {
+        android.view.ViewParent parent = view.getParent();
+        for (int level = 0; level < 3 && parent instanceof ViewGroup; level++) {
+            if (((ViewGroup) parent).canScrollVertically(1) || ((ViewGroup) parent).canScrollVertically(-1)) return;
+            ((ViewGroup) parent).setClipChildren(false);
+            ((ViewGroup) parent).setClipToPadding(false);
+            parent = parent.getParent();
+        }
+    }
+
     private static final class TouchCallback extends ForwardingCallback {
         private View held;
         private float downX;
@@ -253,8 +264,10 @@ public final class GlassEverywhere {
                 held.getOverlay().add(glow);
                 android.view.ViewParent parent = held.getParent();
                 for (int level = 0; level < 3 && parent instanceof ViewGroup; level++, parent = parent.getParent()) {
-                    ((ViewGroup) parent).setClipChildren(false);
+                    if (((ViewGroup) parent).canScrollVertically(1) || ((ViewGroup) parent).canScrollVertically(-1)) return;
+            ((ViewGroup) parent).setClipChildren(false);
                 }
+                unclip(held);
                 springTo(held, 1f + Math.min(0.2f, 4f * density / held.getHeight()));
             } else if (held != null && action == MotionEvent.ACTION_MOVE) {
                 float max = Math.max(1, Math.min(held.getWidth(), held.getHeight()));

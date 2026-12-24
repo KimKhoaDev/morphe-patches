@@ -133,5 +133,6 @@ final class GlassHeaders {
             return true;
         };
         header.getViewTreeObserver().addOnPreDrawListener(redraw);
+        header.getViewTreeObserver().addOnScrollChangedListener(header::invalidate);
     }
 }

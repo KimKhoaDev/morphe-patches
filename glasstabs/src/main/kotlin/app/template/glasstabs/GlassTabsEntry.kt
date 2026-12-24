@@ -82,9 +82,22 @@ object GlassTabsEntry {
             if (source.isDirty || tabs.any { it.isDirty }) frame.intValue++
             true
         }
+        // A list scrolling deep inside the page never marks the page itself dirty, so listen for it.
+        val scrolled = ViewTreeObserver.OnScrollChangedListener { frame.intValue++ }
+        val laidOut = ViewTreeObserver.OnGlobalLayoutListener { frame.intValue++ }
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnPreDrawListener(preDraw)
-            override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnPreDrawListener(preDraw)
+            override fun onViewAttachedToWindow(v: View) {
+                v.viewTreeObserver.addOnPreDrawListener(preDraw)
+                v.viewTreeObserver.addOnScrollChangedListener(scrolled)
+                v.viewTreeObserver.addOnGlobalLayoutListener(laidOut)
+                // Rows and avatars that load after the first frame.
+                for (delay in longArrayOf(300, 1000, 2500)) v.postDelayed({ frame.intValue++ }, delay)
+            }
+            override fun onViewDetachedFromWindow(v: View) {
+                v.viewTreeObserver.removeOnPreDrawListener(preDraw)
+                v.viewTreeObserver.removeOnScrollChangedListener(scrolled)
+                v.viewTreeObserver.removeOnGlobalLayoutListener(laidOut)
+            }
         })
 
         val here = IntArray(2)
