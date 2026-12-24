@@ -25,17 +25,18 @@ final class KyantTabs {
     private KyantTabs() { }
 
     /** Set while a first draw is unproven, so a crash disables the bar at the next start. */
-    private static final String PENDING = "kyant_tabs_pending";
+    private static final String PENDING = "kyant_tabs_pending_2";
     private static Method factory;
 
     /** The new bar, or null to keep the previous one. */
     static View create(View tabBar, View pager, int baseColor) {
         Context context = tabBar.getContext();
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-                || NezumiPrefs.bool(context, PENDING, false)) return null;
+                ) return null;
+        if (NezumiPrefs.bool(context, PENDING, false)) return report(context, "off after a crash");
         try {
             View[] tabs = items(tabBar);
-            if (tabs == null) return null;
+            if (tabs == null) return report(context, "tab row not found");
             Method current = pager.getClass().getMethod("getCurrentItem");
             IntSupplier selected = () -> {
                 try {
@@ -52,8 +53,15 @@ final class KyantTabs {
         } catch (Exception | LinkageError failure) {
             NezumiPrefs.of(context).edit().putBoolean(PENDING, false).apply();
             NezumiLog.e(Patch.LIQUID_GLASS_NAVIGATION_BAR, "KyantTabs", "Compose tab bar unavailable", failure);
-            return null;
+            Throwable cause = failure.getCause() != null ? failure.getCause() : failure;
+            return report(context, cause.toString());
         }
+    }
+
+    /** Says on screen why the old bar is showing, so it can be reported from a screenshot. */
+    private static View report(Context context, String reason) {
+        android.widget.Toast.makeText(context, "Kyant tabs: " + reason, android.widget.Toast.LENGTH_LONG).show();
+        return null;
     }
 
     private static synchronized Method factory(Context context) throws IOException, ReflectiveOperationException {
@@ -84,9 +92,10 @@ final class KyantTabs {
                 if (child.getVisibility() == View.VISIBLE && child.getWidth() > 0) row.add(child);
             }
             if (row.size() < 3 || row.size() > 6) continue;
-            boolean even = true;
-            for (View child : row) even &= Math.abs(child.getWidth() - row.get(0).getWidth()) <= 4;
-            if (even) return row.toArray(new View[0]);
+            // Widths differ (Zalo widens the selected tab), so only require a side-by-side row.
+            boolean sideBySide = true;
+            for (int i = 1; i < row.size(); i++) sideBySide &= row.get(i).getLeft() > row.get(i - 1).getLeft();
+            if (sideBySide) return row.toArray(new View[0]);
         }
         return null;
     }
