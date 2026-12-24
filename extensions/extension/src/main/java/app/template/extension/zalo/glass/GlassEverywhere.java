@@ -34,6 +34,7 @@ public final class GlassEverywhere {
 
     public static final String DIALOGS = "glass_all_dialogs";
     public static final String HEADERS = "glass_all_headers";
+    public static final String CONTROLS = "glass_all_controls";
     public static final String PHYSICS = "glass_all_physics";
     public static final String BLUR = "glass_all_blur";
     public static final String OPACITY = "glass_all_opacity";
@@ -86,6 +87,7 @@ public final class GlassEverywhere {
     private static void scan(Activity activity, View decor) {
         try {
             if (NezumiPrefs.bool(activity, HEADERS, true)) GlassHeaders.scan(decor);
+            if (NezumiPrefs.bool(activity, CONTROLS, true)) GlassControls.scan(decor, 0);
             if (NezumiPrefs.bool(activity, DIALOGS, true)) {
                 for (View root : windowRoots()) {
                     if (root != decor) styleWindow(root);
@@ -249,6 +251,10 @@ public final class GlassEverywhere {
                 glow.setGradientCenter((startX - at[0]) / held.getWidth(), (startY - at[1]) / held.getHeight());
                 glow.setBounds(0, 0, held.getWidth(), held.getHeight());
                 held.getOverlay().add(glow);
+                android.view.ViewParent parent = held.getParent();
+                for (int level = 0; level < 3 && parent instanceof ViewGroup; level++, parent = parent.getParent()) {
+                    ((ViewGroup) parent).setClipChildren(false);
+                }
                 springTo(held, 1f + Math.min(0.2f, 4f * density / held.getHeight()));
             } else if (held != null && action == MotionEvent.ACTION_MOVE) {
                 float max = Math.max(1, Math.min(held.getWidth(), held.getHeight()));

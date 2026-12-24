@@ -20,6 +20,7 @@ public final class GlassStudio {
         LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
         toggle(list, context, dark, vi ? "Hộp thoại kính" : "Glass dialogs", GlassEverywhere.DIALOGS, true);
         toggle(list, context, dark, vi ? "Tiêu đề kính nổi" : "Floating glass headers", GlassEverywhere.HEADERS, true);
+        toggle(list, context, dark, vi ? "Nút và công tắc kính" : "Glass buttons and switches", GlassEverywhere.CONTROLS, true);
         toggle(list, context, dark, vi ? "Nút đàn hồi" : "Springy buttons", GlassEverywhere.PHYSICS, true);
         slider(list, context, dark, vi ? "Độ mờ nền" : "Background blur (Android 12+)", GlassEverywhere.BLUR, 24, 0, 60);
         slider(list, context, dark, vi ? "Độ đục" : "Surface opacity %", GlassEverywhere.OPACITY, 72, 40, 100);
