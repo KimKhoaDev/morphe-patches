@@ -33,6 +33,7 @@ public final class GlassEverywhere {
     private GlassEverywhere() { }
 
     public static final String DIALOGS = "glass_all_dialogs";
+    public static final String HEADERS = "glass_all_headers";
     public static final String PHYSICS = "glass_all_physics";
     public static final String BLUR = "glass_all_blur";
     public static final String OPACITY = "glass_all_opacity";
@@ -84,6 +85,7 @@ public final class GlassEverywhere {
 
     private static void scan(Activity activity, View decor) {
         try {
+            if (NezumiPrefs.bool(activity, HEADERS, true)) GlassHeaders.scan(decor);
             if (NezumiPrefs.bool(activity, DIALOGS, true)) {
                 for (View root : windowRoots()) {
                     if (root != decor) styleWindow(root);
