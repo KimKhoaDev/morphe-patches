@@ -125,6 +125,7 @@ public final class GlassEverywhere {
     private static void scan(Activity activity, View decor) {
         try {
             findLists(decor, 0);
+            DemoMode.scan(activity, decor);
             if (NezumiPrefs.bool(activity, DIALOGS, true)) {
                 for (View root : windowRoots()) {
                     if (root != decor) styleWindow(root);
