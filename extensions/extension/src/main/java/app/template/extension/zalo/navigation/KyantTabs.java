@@ -82,7 +82,7 @@ final class KyantTabs {
     }
 
     /** The first row of 3 to 6 similarly wide children: the individual tabs. */
-    private static View[] items(View root) {
+    static View[] items(View root) {
         List<View> queue = new ArrayList<>();
         queue.add(root);
         for (int next = 0; next < queue.size() && next < 60; next++) {

@@ -529,6 +529,8 @@ public final class LiquidGlassNav {
         private void attachKyant() {
             if (kyant != null || kyantTried || tab.getWidth() <= 0) return;
             kyantTried = true;
+            if (app.template.extension.zalo.settings.NezumiPrefs.integer(tab.getContext(),
+                    app.template.extension.zalo.glass.GlassHub.STYLE, 0) == 1 && attachSouthstar()) return;
             View bar = KyantTabs.create(tab, pager, baseColor(frame, tab.getContext()));
             if (bar == null) return;
             kyant = bar;
@@ -539,11 +541,31 @@ public final class LiquidGlassNav {
             placeKyant();
         }
 
+        /** southstar21's own bar in place of our pill; chosen at start because it moves Zalo's views. */
+        private boolean attachSouthstar() {
+            View[] tabs = KyantTabs.items(tab);
+            if (tabs == null || !(tab instanceof ViewGroup)) return false;
+            try {
+                Context context = tab.getContext();
+                kyant = app.southstar21.extension.youtubemusic.liquidglass.ZaloSouthstarBar.attach(
+                    (FrameLayout) frame, (ViewGroup) tab, tabs, pager,
+                    () -> app.template.extension.zalo.glass.GlassHub.show(context, tabs[tabs.length - 1]));
+                glass.setAlpha(0f);
+                return true;
+            } catch (Exception | LinkageError failure) {
+                android.widget.Toast.makeText(tab.getContext(), "Southstar bar: " + failure,
+                    android.widget.Toast.LENGTH_LONG).show();
+                return false;
+            }
+        }
+
         /** Centres the 96dp Compose view on the pill. */
         private void placeKyant() {
             if (kyant == null) return;
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) kyant.getLayoutParams();
-            int bottom = Math.max(0, inset) + bottomGap - (dp(frame, 96) - barHeight) / 2;
+            // Their controller applies its own gap; only the system inset is ours to add.
+            int bottom = params.height != dp(frame, 96) ? Math.max(0, inset)
+                : Math.max(0, inset) + bottomGap - (dp(frame, 96) - barHeight) / 2;
             bottom = Math.max(0, bottom);
             if (params.bottomMargin != bottom) {
                 params.bottomMargin = bottom;

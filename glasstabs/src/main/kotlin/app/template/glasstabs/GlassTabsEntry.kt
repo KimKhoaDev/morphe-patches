@@ -171,7 +171,7 @@ object GlassTabsEntry {
                         }
                     )
                 }
-                if (look.intValue == 0) {
+                if (look.intValue != 2) {
                 LiquidBottomTabs(
                     selectedTabIndex = { index.intValue },
                     onTabSelected = { if (it != selected.asInt) select.accept(it) },
@@ -185,13 +185,6 @@ object GlassTabsEntry {
                         }
                     }
                 }
-                } else if (look.intValue == 1) {
-                    SouthstarTabs(
-                        count = tabs.size,
-                        selected = { index.intValue },
-                        select = { index.intValue = it; select.accept(it) },
-                        backdrop = backdrop
-                    ) { icon(tabs[it]) }
                 } else {
                     PillTabs(
                         style = look.intValue,

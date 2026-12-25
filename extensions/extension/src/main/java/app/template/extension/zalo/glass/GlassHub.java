@@ -355,7 +355,11 @@ public final class GlassHub {
                 label.setGravity(Gravity.CENTER);
                 squish(label);
                 label.setOnClickListener(view -> {
+                    boolean restart = (choice == 1) != (NezumiPrefs.integer(context, key, fallback) == 1);
                     NezumiPrefs.of(context).edit().putInt(key, choice).apply();
+                    if (restart) android.widget.Toast.makeText(context,
+                        vi ? "Đóng hẳn Zalo rồi mở lại" : "Close Zalo completely and reopen it",
+                        android.widget.Toast.LENGTH_LONG).show();
                     thumb.setScaleX(1.18f);
                     thumb.setScaleY(1.18f);
                     thumb.animate().translationX(choice * thumb.getWidth()).scaleX(1f).scaleY(1f)

@@ -1,4 +1,7 @@
 Morphe NOTICE
+src/main/java/app/southstar21/** is copied unchanged from southstar21-patches (GPL-3.0), except
+the stand-in classes and ZaloSouthstarBar, which say what they are.
+
 Tab styles and motion values inspired by southstar21-patches (GPL-3.0):
 https://github.com/southstar21dev/southstar21-patches
 
