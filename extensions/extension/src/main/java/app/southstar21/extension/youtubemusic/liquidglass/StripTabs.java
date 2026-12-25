@@ -48,7 +48,9 @@ final class StripTabs implements Tabs {
         // the ripple whenever it (re)builds a tab, so keep taking it off.
         for (int i = 0; i < n; i++) {
             View tab = strip.getChildAt(i);
-            if (tab.getBackground() != null) tab.setBackground(null);
+            if (tab.getBackground() instanceof android.graphics.drawable.RippleDrawable) {
+                tab.setBackground(null);
+            }
             if (tab instanceof ViewGroup && ((ViewGroup) tab).getChildCount() > 0) {
                 View content = ((ViewGroup) tab).getChildAt(0);
                 if (content.getBackground() instanceof android.graphics.drawable.RippleDrawable) {

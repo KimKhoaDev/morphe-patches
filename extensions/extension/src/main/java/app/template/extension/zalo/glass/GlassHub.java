@@ -30,6 +30,7 @@ public final class GlassHub {
     private GlassHub() { }
 
     public static final String STYLE = "glass_tab_style";
+    public static final String ALWAYS_LABELS = "glass_tab_always_labels";
     private static final PathInterpolator OPEN = new PathInterpolator(0.2f, 0.9f, 0.15f, 1f);
     private static final PathInterpolator CLOSE = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
     private static final PathInterpolator SETTLE = new PathInterpolator(0.25f, 1f, 0.35f, 1f);
@@ -173,13 +174,23 @@ public final class GlassHub {
             LinearLayout list = new LinearLayout(context);
             View page = scroller(list);
             header(list, "Nezumi");
-            caption(list, vi ? "THANH TAB" : "TAB BAR");
+            TextView subtitle = text(vi ? "Thanh tab kính lỏng & giao diện" : "Liquid glass tabs & appearance",
+                14, 0xFF8E8E93);
+            subtitle.setPadding(px(4), px(4), 0, px(4));
+            list.addView(subtitle);
+            caption(list, vi ? "PHONG CÁCH THANH TAB" : "TAB BAR STYLE");
             segments(list, STYLE, new String[] {"Kyant", "Southstar", "Clear"}, 0, null);
+            caption(list, vi ? "HIỂN THỊ" : "DISPLAY");
+            LinearLayout display = group(list);
+            toggle(display, vi ? "Luôn hiện tên tab" : "Always show tab labels", ALWAYS_LABELS, false);
             caption(list, vi ? "TÙY CHỈNH" : "CUSTOMIZE");
             LinearLayout group = group(list);
             link(group, 0xFFBF5AF2, "\u2728", vi ? "Hoạt ảnh" : "Animations", this::animations);
+            divider(group);
             link(group, BLUE, "\u25C9", vi ? "Kính" : "Glass", this::glass);
+            divider(group);
             link(group, 0xFF30D158, "\u25D0", vi ? "Màn hình" : "Screen", this::screen);
+            divider(group);
             link(group, 0xFFFF9F0A, "\u2699", vi ? "Tất cả cài đặt" : "All settings",
                 () -> NezumiSettingsPage.open(context, "glass_everywhere"));
             return page;
@@ -272,10 +283,19 @@ public final class GlassHub {
         private LinearLayout group(LinearLayout list) {
             LinearLayout group = new LinearLayout(context);
             group.setOrientation(LinearLayout.VERTICAL);
-            group.setBackground(round(26, card));
-            group.setPadding(0, px(4), 0, px(4));
+            group.setBackground(round(22, card));
+            group.setPadding(0, px(2), 0, px(2));
             list.addView(group);
             return group;
+        }
+
+        private void divider(LinearLayout group) {
+            View line = new View(context);
+            line.setBackgroundColor(dark ? 0xFF2C2C2E : 0xFFE5E5EA);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, Math.max(1, Math.round(d * 0.6f)));
+            params.leftMargin = px(62);
+            params.rightMargin = px(16);
+            group.addView(line, params);
         }
 
         private LinearLayout row(LinearLayout group) {

@@ -147,20 +147,19 @@ public final class ZaloUi {
         }
     }
 
-    // Dark-mode colors come from Zalo's own theme tokens so Nezumi screens follow
-    // the stock dark palette and the AMOLED dark theme patch alike.
+    // Modern grouped-card palette: deep OLED canvas with elevated cards in dark mode,
+    // soft neutral canvas with crisp white cards in light mode.
     private static int surfaceColor(Context context, boolean darkMode) {
-        if (darkMode) return attrColor(context, "layer_background", 0xFF121212);
-        return resourceColor(context, "ui_background", themeColor(context, android.R.attr.colorBackground,
-            0xFFFFFFFF));
+        if (darkMode) return 0xFF1C1C1E;
+        return 0xFFFFFFFF;
     }
 
     private static int sectionColor(Context context, boolean darkMode) {
-        return darkMode ? attrColor(context, "surface_background", 0xFF1E1E1E) : SECTION;
+        return darkMode ? 0xFF000000 : 0xFFF2F2F7;
     }
 
     private static int dividerColor(Context context, boolean darkMode) {
-        return darkMode ? attrColor(context, "divider_01", 0xFF303030) : DIVIDER;
+        return darkMode ? 0xFF2C2C2E : 0xFFE5E5EA;
     }
 
     private static int headerColor(Context context, boolean darkMode) {
@@ -214,12 +213,29 @@ public final class ZaloUi {
             content.setBackgroundResource(ripple.resourceId);
         }
         if (icon != null) {
-            View leading = new View(context);
-            leading.setBackground(icon);
-            LinearLayout.LayoutParams leadingParams = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
-            leadingParams.rightMargin = dp(context, 18);
-            content.addView(leading, leadingParams);
-            wrapper.setTag(ROW_ICON_KEY, leading);
+            if (heightDp >= 56) {
+                android.widget.FrameLayout badge = new android.widget.FrameLayout(context);
+                GradientDrawable badgeBg = new GradientDrawable();
+                badgeBg.setCornerRadius(dp(context, 10));
+                badgeBg.setColor((accentColor(darkMode) & 0x00FFFFFF) | (darkMode ? 0x29000000 : 0x1A000000));
+                badge.setBackground(badgeBg);
+                View leading = new View(context);
+                leading.setBackground(icon);
+                android.widget.FrameLayout.LayoutParams iconLp =
+                    new android.widget.FrameLayout.LayoutParams(dp(context, 20), dp(context, 20), Gravity.CENTER);
+                badge.addView(leading, iconLp);
+                LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(dp(context, 34), dp(context, 34));
+                badgeParams.rightMargin = dp(context, 14);
+                content.addView(badge, badgeParams);
+                wrapper.setTag(ROW_ICON_KEY, leading);
+            } else {
+                View leading = new View(context);
+                leading.setBackground(icon);
+                LinearLayout.LayoutParams leadingParams = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
+                leadingParams.rightMargin = dp(context, 18);
+                content.addView(leading, leadingParams);
+                wrapper.setTag(ROW_ICON_KEY, leading);
+            }
         }
         TextView text = nativeTitle == null ? label(context, title, darkMode) : new TextView(context);
         if (nativeTitle != null) {
@@ -239,14 +255,9 @@ public final class ZaloUi {
                     "zds_ic_chevron_right_line_16", "drawable", context.getPackageName());
             if (chevronId != 0) {
                 trailing.setImageResource(chevronId);
-                int colorAttribute = context.getResources().getIdentifier("icon_02", "attr", context.getPackageName());
-                TypedValue color = new TypedValue();
-                if (colorAttribute != 0 && context.getTheme().resolveAttribute(colorAttribute, color, true)) {
-                    trailing.setImageTintList(ColorStateList.valueOf(color.resourceId != 0
-                            ? context.getColorStateList(color.resourceId).getDefaultColor() : color.data));
-                }
+                trailing.setImageTintList(ColorStateList.valueOf(secondaryText(darkMode)));
             } else {
-                trailing.setImageDrawable(new LineIcon(0xFF999999, 1));
+                trailing.setImageDrawable(new LineIcon(secondaryText(darkMode), 1));
             }
             content.addView(trailing, new LinearLayout.LayoutParams(dp(context, 16), dp(context, 16)));
         }
@@ -254,9 +265,10 @@ public final class ZaloUi {
         View divider = new View(context);
         divider.setBackgroundColor(dividerColor(context, darkMode));
         LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 1));
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(context.getResources().getDisplayMetrics().density * 0.6f)));
         // The entry row (49dp) keeps the inset that lines up with Zalo's native list.
-        dividerParams.leftMargin = dp(context, icon == null ? 16 : heightDp < 56 ? 50 : 58);
+        dividerParams.leftMargin = dp(context, icon == null ? 16 : heightDp < 56 ? 50 : 64);
+        dividerParams.rightMargin = dp(context, heightDp < 56 ? 0 : 16);
         wrapper.addView(divider, dividerParams);
         wrapper.setTag(ROW_DIVIDER_KEY, divider);
         content.setOnClickListener(view -> wrapper.performClick());
@@ -264,15 +276,14 @@ public final class ZaloUi {
     }
 
     public static void addGroup(LinearLayout list, Context context, String title, boolean darkMode) {
-        View spacer = new View(context);
-        spacer.setBackgroundColor(sectionColor(context, darkMode));
-        list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 8)));
-        TextView heading = label(context, title, darkMode);
-        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        heading.setTextColor(groupColor(darkMode));
-        heading.setPadding(dp(context, 16), 0, 0, 0);
-        heading.setBackgroundColor(surfaceColor(context, darkMode));
-        list.addView(heading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 48)));
+        TextView heading = label(context, title.toUpperCase(java.util.Locale.getDefault()), darkMode);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        heading.setLetterSpacing(0.06f);
+        heading.setTypeface(android.graphics.Typeface.create(heading.getTypeface(), android.graphics.Typeface.BOLD));
+        heading.setTextColor(secondaryText(darkMode));
+        heading.setPadding(dp(context, 26), dp(context, 22), dp(context, 20), dp(context, 8));
+        heading.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        list.addView(heading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /**
@@ -286,16 +297,15 @@ public final class ZaloUi {
             addGroup(list, context, title, darkMode);
             return;
         }
-        View spacer = new View(context);
-        spacer.setBackgroundColor(sectionColor(context, darkMode));
-        list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 8)));
         LinearLayout heading = new LinearLayout(context);
         heading.setGravity(Gravity.CENTER_VERTICAL);
-        heading.setPadding(dp(context, 16), 0, dp(context, 4), 0);
-        heading.setBackgroundColor(surfaceColor(context, darkMode));
-        TextView text = label(context, title, darkMode);
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        text.setTextColor(groupColor(darkMode));
+        heading.setPadding(dp(context, 26), dp(context, 16), dp(context, 12), dp(context, 4));
+        heading.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        TextView text = label(context, title.toUpperCase(java.util.Locale.getDefault()), darkMode);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        text.setLetterSpacing(0.06f);
+        text.setTypeface(android.graphics.Typeface.create(text.getTypeface(), android.graphics.Typeface.BOLD));
+        text.setTextColor(secondaryText(darkMode));
         text.setSingleLine(true);
         text.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -311,8 +321,8 @@ public final class ZaloUi {
         button.setBackground(new android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf((accentColor(darkMode) & 0x00FFFFFF) | 0x26000000), ripple, ripple));
         button.setOnClickListener(view -> onAction.run());
-        heading.addView(button, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
-        list.addView(heading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 48)));
+        heading.addView(button, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
+        list.addView(heading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /** Settings row with a leading Zalo icon, a label and a trailing Zalo-style switch. */
@@ -602,6 +612,12 @@ public final class ZaloUi {
      * {@link #linkedRows} count as rows of the list; while linked, the separators between them are hidden.
      */
     public static void trimGroupDividers(LinearLayout list) {
+        Context context = list.getContext();
+        int cardInset = dp(context, 14);
+        float radius = dp(context, 20);
+        boolean darkMode = isDarkMode(context);
+        int cardColor = surfaceColor(context, darkMode);
+
         List<View> children = new ArrayList<>();
         List<LinkedRows> linkedGroups = new ArrayList<>();
         for (int index = 0; index < list.getChildCount(); index++) {
@@ -615,19 +631,21 @@ public final class ZaloUi {
             if (group.getVisibility() == View.GONE) continue;
             for (int inner = 0; inner < group.getChildCount(); inner++) children.add(group.getChildAt(inner));
         }
-        View lastRow = null;
+
+        // Collect contiguous runs of visible row views and style each run as a rounded card.
+        List<View> run = new ArrayList<>();
         for (int index = 0; index <= children.size(); index++) {
             View child = index < children.size() ? children.get(index) : null;
             if (child != null && child.getVisibility() == View.GONE) continue;
             Object divider = child == null ? null : child.getTag(ROW_DIVIDER_KEY);
             if (child != null && divider instanceof View) {
-                if (lastRow != null) ((View) lastRow.getTag(ROW_DIVIDER_KEY)).setVisibility(View.VISIBLE);
-                lastRow = child;
+                run.add(child);
                 continue;
             }
-            if (lastRow != null) ((View) lastRow.getTag(ROW_DIVIDER_KEY)).setVisibility(View.GONE);
-            lastRow = null;
+            applyCardRun(run, cardColor, radius, cardInset);
+            run.clear();
         }
+
         for (LinkedRows group : linkedGroups) {
             View previous = null;
             int visibleRows = 0;
@@ -643,34 +661,71 @@ public final class ZaloUi {
         }
     }
 
+    /** Rounds the outer corners of a contiguous row run and adds horizontal card margins. */
+    private static void applyCardRun(List<View> run, int color, float radius, int sideMargin) {
+        int count = run.size();
+        for (int i = 0; i < count; i++) {
+            View row = run.get(i);
+            boolean first = (i == 0);
+            boolean last = (i == count - 1);
+            View divider = (View) row.getTag(ROW_DIVIDER_KEY);
+            if (divider != null) divider.setVisibility(last ? View.GONE : View.VISIBLE);
+
+            float top = first ? radius : 0f;
+            float bottom = last ? radius : 0f;
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(color);
+            bg.setCornerRadii(new float[] { top, top, top, top, bottom, bottom, bottom, bottom });
+            row.setBackground(bg);
+
+            // LinkedRows children sit inside the LinkedRows container; inset the container or direct rows.
+            ViewGroup.LayoutParams lp = row.getLayoutParams();
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
+                int wantLeft = sideMargin;
+                int wantRight = sideMargin;
+                if (row.getParent() instanceof LinkedRows) {
+                    ViewGroup.LayoutParams parentLp = ((View) row.getParent()).getLayoutParams();
+                    if (parentLp instanceof ViewGroup.MarginLayoutParams) {
+                        ViewGroup.MarginLayoutParams pmlp = (ViewGroup.MarginLayoutParams) parentLp;
+                        if (pmlp.leftMargin != sideMargin || pmlp.rightMargin != sideMargin) {
+                            pmlp.leftMargin = sideMargin;
+                            pmlp.rightMargin = sideMargin;
+                            ((View) row.getParent()).setLayoutParams(pmlp);
+                        }
+                    }
+                    wantLeft = 0;
+                    wantRight = 0;
+                }
+                if (mlp.leftMargin != wantLeft || mlp.rightMargin != wantRight) {
+                    mlp.leftMargin = wantLeft;
+                    mlp.rightMargin = wantRight;
+                    row.setLayoutParams(mlp);
+                }
+            }
+        }
+    }
+
     /** View tag of the title in {@link #page}'s top bar, for pages that change their title while open. */
     public static final String PAGE_TITLE_TAG = "nezumi-page-title";
 
     public static Dialog page(Context context, String title, boolean darkMode) {
         Dialog page = new Dialog(context);
         page.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        // Modern UI: the flat theme header of Zalo's white headers, no accent (as on the main screen).
-        boolean flat = ModernHeader.pagesUseFlatHeader(context);
-        // Light mode with a Custom accent color: Zalo's header gradient and its on-header content color.
-        int[] accentHeader = darkMode || flat ? null : accentHeader();
-        int onHeader = flat ? textColor(context, darkMode) : accentHeader == null ? 0xFFFFFFFF : accentHeader[2];
+        int canvas = sectionColor(context, darkMode);
+        int onHeader = textColor(context, darkMode);
         LinearLayout screen = new LinearLayout(context);
         screen.setOrientation(LinearLayout.VERTICAL);
-        if (accentHeader != null) {
-            screen.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] { accentHeader[0], accentHeader[1] }));
-        } else {
-            screen.setBackgroundColor(flat ? flatHeaderColor(context, darkMode) : headerColor(context, darkMode));
-        }
+        screen.setBackgroundColor(canvas);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(0, insets.getSystemWindowInsetTop(), 0, 0);
             return insets;
         });
         LinearLayout bar = new LinearLayout(context);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        if (accentHeader == null) {
-            bar.setBackgroundColor(flat ? flatHeaderColor(context, darkMode) : headerColor(context, darkMode));
-        }
+        bar.setBackgroundColor(canvas);
+        bar.setPadding(dp(context, 14), dp(context, 8), dp(context, 14), dp(context, 8));
+
         ImageView back = new ImageView(context);
         Drawable backIcon = icon(context, "arrow_left", darkMode);
         if (backIcon != null) back.setImageDrawable(backIcon);
@@ -679,30 +734,42 @@ public final class ZaloUi {
             back.setRotation(180f);
         }
         back.setImageTintList(ColorStateList.valueOf(onHeader));
-        back.setScaleType(ImageView.ScaleType.CENTER);
-        back.setPadding(dp(context, 16), 0, dp(context, 16), 0);
+        back.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        back.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
+        GradientDrawable backBg = new GradientDrawable();
+        backBg.setShape(GradientDrawable.OVAL);
+        backBg.setColor(surfaceColor(context, darkMode));
+        back.setBackground(backBg);
         back.setContentDescription("Back");
         back.setOnClickListener(view -> page.dismiss());
-        bar.addView(back, new LinearLayout.LayoutParams(dp(context, 56), ViewGroup.LayoutParams.MATCH_PARENT));
+        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40));
+        backParams.rightMargin = dp(context, 14);
+        bar.addView(back, backParams);
+
         TextView pageTitle = label(context, title, darkMode);
+        pageTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        pageTitle.setTypeface(android.graphics.Typeface.create(pageTitle.getTypeface(), android.graphics.Typeface.BOLD));
         pageTitle.setTextColor(onHeader);
         pageTitle.setSingleLine(true);
         pageTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         pageTitle.setTag(PAGE_TITLE_TAG);
-        bar.addView(pageTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
-        screen.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 56)));
+        bar.addView(pageTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        screen.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         ScrollView scroll = new ScrollView(context);
-        scroll.setBackgroundColor(sectionColor(context, darkMode));
+        scroll.setBackgroundColor(canvas);
+        scroll.setVerticalScrollBarEnabled(false);
         LinearLayout list = new LinearLayout(context);
         list.setTag("nezumi-list");
+        list.setPadding(0, dp(context, 4), 0, dp(context, 36));
         page.setOnShowListener(shown -> {
-            float rise = dp(context, 28);
-            for (int i = 0; i < Math.min(14, list.getChildCount()); i++) {
+            float rise = dp(context, 22);
+            for (int i = 0; i < Math.min(16, list.getChildCount()); i++) {
                 android.view.View row = list.getChildAt(i);
                 float alpha = row.getAlpha();
                 row.setAlpha(0f);
                 row.setTranslationY(rise);
-                row.animate().alpha(alpha).translationY(0f).setStartDelay(i * 35L).setDuration(460)
+                row.animate().alpha(alpha).translationY(0f).setStartDelay(i * 28L).setDuration(380)
                     .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 1f, 0.35f, 1f)).start();
             }
         });
@@ -711,7 +778,7 @@ public final class ZaloUi {
         screen.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         page.setContentView(screen);
         Window window = page.getWindow();
-        window.setBackgroundDrawable(new ColorDrawable(surfaceColor(context, darkMode)));
+        window.setBackgroundDrawable(new ColorDrawable(canvas));
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         window.setDimAmount(0f);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -720,8 +787,7 @@ public final class ZaloUi {
         window.setStatusBarColor(0x00000000);
         int systemUi = (window.getDecorView().getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE) & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        // Dark status bar icons over a light accent or flat header.
-        if (onHeader != 0xFFFFFFFF && !darkMode) systemUi |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (!darkMode) systemUi |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         window.getDecorView().setSystemUiVisibility(systemUi);
         return page;
     }
@@ -739,8 +805,8 @@ public final class ZaloUi {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 16));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(darkMode ? sectionColor(context, true) : 0xFFFFFFFF);
-        background.setCornerRadius(dp(context, 12));
+        background.setColor(surfaceColor(context, darkMode));
+        background.setCornerRadius(dp(context, 24));
         box.setBackground(background);
         TextView heading = label(context, title, darkMode);
         heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
@@ -790,8 +856,11 @@ public final class ZaloUi {
     public static View banner(Context context, String message, String action, boolean darkMode, Runnable onAction) {
         LinearLayout strip = new LinearLayout(context);
         strip.setGravity(Gravity.CENTER_VERTICAL);
-        strip.setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
-        strip.setBackgroundColor(brand(darkMode ? 0xFF12253F : 0xFFE8F1FF));
+        strip.setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 14));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(context, 18));
+        bg.setColor(brand(darkMode ? 0xFF12253F : 0xFFE8F1FF));
+        strip.setBackground(bg);
         Drawable icon = icon(context, "info_circle", darkMode);
         if (icon != null) {
             View leading = new View(context);

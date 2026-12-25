@@ -56,6 +56,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private int appliedStyleVersion = -1;
     /** Driving a preview in the settings rather than YouTube Music's bar. */
     private boolean preview;
+    /** Hosted inside Zalo: follow Zalo's theme and pager selection without skipping frames. */
+    private boolean zaloMode;
 
     LiquidGlassController(ViewGroup bar, View shadow, boolean extendContent) {
         this(bar, shadow, extendContent, NavbarStyle::get);
@@ -70,6 +72,12 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.glass = new LiquidGlassDrawable(bar, density, styleSource);
         this.tabs = new StripTabs(bar);
         this.lens = new LiquidGlassLens(bar.getContext(), bar, tabs, glass, density, styleSource);
+    }
+
+    void setZaloMode(java.util.function.IntSupplier selectedOverride) {
+        this.zaloMode = true;
+        this.forcedDark = null;
+        this.lens.layout.setSelectedOverride(selectedOverride);
     }
 
     LiquidGlassLens lens() {
@@ -225,7 +233,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                     && (stripPadded || !(strip == stripBefore && stripWasRequested));
             boolean relayout = bar.isShown()
                     && ((!wasRequested && bar.isLayoutRequested()) || stripRequested);
-            if (relayout && !dockMoved && skippedFrames < 3) {
+            if (!zaloMode && relayout && !dockMoved && skippedFrames < 3) {
                 skippedFrames++;
                 return false;
             }
@@ -322,6 +330,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private Boolean forcedDark = Boolean.TRUE;
 
     private boolean isDark() {
+        if (zaloMode) return app.template.extension.zalo.ui.ZaloUi.isDarkMode(bar.getContext());
         if (forcedDark != null) return forcedDark;
         Integer hint = glass.getHostColorHint();
         if (hint != null && Color.alpha(hint) > 0x80) {
@@ -433,7 +442,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         ViewGroup strip = tabs.strip();
         View firstTab = strip != null && strip.getChildCount() > 0 ? strip.getChildAt(0) : null;
         int tabsHeight = firstTab != null && firstTab.getHeight() > 0 ? firstTab.getHeight() : dp(48);
-        int lift = firstTab != null ? contentLift(firstTab) : 0;
+        int lift = !zaloMode && firstTab != null ? contentLift(firstTab) : 0;
         if (appliedForWidth == width && appliedForTabsHeight == tabsHeight && appliedLift == lift) return;
         appliedForWidth = width;
         appliedForTabsHeight = tabsHeight;

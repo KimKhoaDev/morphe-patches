@@ -81,25 +81,44 @@ public final class NavigationTabsPage {
         page.setOnDismissListener(dialog -> onClosed.run(!before.equals(NavigationTabs.snapshot(context))));
         LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
 
+        ZaloUi.addGroup(list, context, vietnamese ? "Hiển thị" : "Display", darkMode);
+        View alwaysLabels = ZaloUi.toggleRow(list, context,
+            vietnamese ? "Luôn hiện tên tab" : "Always show tab labels",
+            "nav_tabs",
+            app.template.extension.zalo.settings.NezumiPrefs.bool(
+                context, app.template.extension.zalo.glass.GlassHub.ALWAYS_LABELS, false),
+            darkMode,
+            (button, checked) -> app.template.extension.zalo.settings.NezumiPrefs.of(context)
+                .edit().putBoolean(app.template.extension.zalo.glass.GlassHub.ALWAYS_LABELS, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(alwaysLabels),
+            vietnamese ? "Luôn hiện tên tab" : "Always show tab labels",
+            vietnamese ? "Hiện chữ dưới tất cả biểu tượng tab" : "Keep text visible under every tab icon",
+            darkMode);
+
         ZaloUi.addGroup(list, context, vietnamese ? "Các tab" : "Tabs", darkMode);
         TextView note = ZaloUi.text(context, vietnamese
             ? "Tab đầu tiên sẽ là tab mặc định khi mở Zalo. Kéo biểu tượng ≡ để đổi thứ tự."
             : "The first tab is opened when you launch Zalo. Drag the ≡ handle to reorder.", darkMode);
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         note.setTextColor(ZaloUi.secondaryText(darkMode));
-        note.setBackgroundColor(ZaloUi.surface(context, darkMode));
-        note.setPadding(ZaloUi.px(context, 16), 0, ZaloUi.px(context, 16), ZaloUi.px(context, 10));
+        note.setPadding(ZaloUi.px(context, 18), 0, ZaloUi.px(context, 18), ZaloUi.px(context, 8));
         list.addView(note, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         LinearLayout tabs = new LinearLayout(context);
         tabs.setOrientation(LinearLayout.VERTICAL);
-        tabs.setBackgroundColor(ZaloUi.surface(context, darkMode));
+        android.graphics.drawable.GradientDrawable tabsBg = new android.graphics.drawable.GradientDrawable();
+        tabsBg.setColor(ZaloUi.surface(context, darkMode));
+        tabsBg.setCornerRadius(ZaloUi.px(context, 20));
+        tabs.setBackground(tabsBg);
         // Let the dragged row draw over its neighbours.
         tabs.setClipChildren(false);
         list.setClipChildren(false);
-        list.addView(tabs, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams tabsParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tabsParams.leftMargin = ZaloUi.px(context, 14);
+        tabsParams.rightMargin = ZaloUi.px(context, 14);
+        list.addView(tabs, tabsParams);
         ReorderList reorder = new ReorderList(context, tabs, new ReorderList.Rows() {
             @Override
             public List<String> load() {

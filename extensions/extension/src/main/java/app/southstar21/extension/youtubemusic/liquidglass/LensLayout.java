@@ -31,11 +31,17 @@ final class LensLayout {
     private boolean noneHandled;
     /** How long no tab may be marked before it's taken as YouTube Music's own state. */
     private static final long NONE_GRACE_MS = 300;
+    /** Optional direct tab-index source (e.g. Zalo's ViewPager) so we never fight view selection state. */
+    private java.util.function.IntSupplier selectedOverride;
     private android.graphics.Bitmap inkBitmap;
 
     LensLayout(LiquidGlassLens owner) {
         this.owner = owner;
         this.density = owner.density;
+    }
+
+    void setSelectedOverride(java.util.function.IntSupplier source) {
+        this.selectedOverride = source;
     }
 
     /**
@@ -55,19 +61,21 @@ final class LensLayout {
         // again (Home's, whichever tab Search was opened from) with that tab's filled icon. Once
         // none has been marked for longer than a switch between tabs takes, the lens goes to the
         // tab whose icon is filled, told by how much of it is painted.
-        if (selected != null) {
-            noneSince = 0;
-            noneHandled = false;
-        } else if (owner.lastSelected != null && !noneHandled) {
-            long now = android.os.SystemClock.uptimeMillis();
-            if (noneSince == 0) {
-                noneSince = now;
-                // Nothing else may draw meanwhile: a frame to look again.
-                owner.postInvalidateDelayed(NONE_GRACE_MS + 20);
-            } else if (now - noneSince >= NONE_GRACE_MS) {
-                noneHandled = true;
-                View filled = filledTab();
-                if (filled != null) selected = filled;
+        if (selectedOverride == null) {
+            if (selected != null) {
+                noneSince = 0;
+                noneHandled = false;
+            } else if (owner.lastSelected != null && !noneHandled) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (noneSince == 0) {
+                    noneSince = now;
+                    // Nothing else may draw meanwhile: a frame to look again.
+                    owner.postInvalidateDelayed(NONE_GRACE_MS + 20);
+                } else if (now - noneSince >= NONE_GRACE_MS) {
+                    noneHandled = true;
+                    View filled = filledTab();
+                    if (filled != null) selected = filled;
+                }
             }
         }
         // While YouTube Music switches tabs there can be a frame with none selected. Keep the lens
@@ -104,7 +112,7 @@ final class LensLayout {
                 }
             }
             owner.lastSelected = selected;
-            if (selected != null) noteInksSoon(selected);
+            if (selected != null && selectedOverride == null) noteInksSoon(selected);
             owner.startAnimating();
         } else if (selected != null && !owner.tracking && owner.returnAt == 0 && !(owner.southstar21 && owner.pendingClick != null)) {
             // (In the southstar21 style a released drop waits on the tab it went to, for the
@@ -244,6 +252,17 @@ final class LensLayout {
      * tab selected, so prefer the one that wasn't selected before.
      */
     private View selectedTab() {
+        if (selectedOverride != null) {
+            java.util.List<View> views = owner.tabs.views();
+            if (!views.isEmpty()) {
+                int idx = selectedOverride.getAsInt();
+                if (idx >= 0 && idx < views.size()) {
+                    View candidate = views.get(idx);
+                    if (candidate.getVisibility() != View.GONE) return candidate;
+                }
+            }
+            return owner.lastSelected;
+        }
         View previous = null;
         for (View child : owner.tabs.views()) {
             if (child.getVisibility() == View.GONE || !(child.isSelected() || child.isActivated())) continue;

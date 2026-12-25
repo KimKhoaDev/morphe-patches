@@ -531,6 +531,8 @@ public final class LiquidGlassNav {
             kyantTried = true;
             if (app.template.extension.zalo.settings.NezumiPrefs.integer(tab.getContext(),
                     app.template.extension.zalo.glass.GlassHub.STYLE, 0) == 1 && attachSouthstar()) return;
+            View[] items = KyantTabs.items(tab);
+            if (items != null) TabLabels.attach(tab, items);
             View bar = KyantTabs.create(tab, pager, baseColor(frame, tab.getContext()));
             if (bar == null) return;
             kyant = bar;
@@ -556,6 +558,7 @@ public final class LiquidGlassNav {
                     (FrameLayout) frame, (ViewGroup) tab, tabs, pager,
                     () -> app.template.extension.zalo.glass.GlassHub.show(context, tabs[tabs.length - 1]));
                 glass.setAlpha(0f);
+                glass.setVisibility(View.GONE);
                 return true;
             } catch (Exception | LinkageError failure) {
                 android.widget.Toast.makeText(tab.getContext(), "Southstar bar: " + failure,

@@ -26,27 +26,17 @@ public final class ZaloSouthstarBar {
         }
         float density = frame.getResources().getDisplayMetrics().density;
         frame.addView(bar, new FrameLayout.LayoutParams(-1, Math.round(64 * density), android.view.Gravity.BOTTOM));
-        frame.getViewTreeObserver().addOnPreDrawListener(() -> {
+        LiquidGlassController controller = new LiquidGlassController(bar, null, true);
+        controller.setZaloMode(() -> {
             try {
                 int page = (Integer) current.invoke(pager);
-                // Any other child of the row must not claim the selection either.
-                for (int i = 0; i < strip.getChildCount(); i++) {
-                    View child = strip.getChildAt(i);
-                    if (java.util.Arrays.asList(tabs).indexOf(child) >= 0) continue;
-                    if (child.isSelected()) child.setSelected(false);
-                    if (child.isActivated()) child.setActivated(false);
-                }
-                for (int i = 0; i < tabs.length; i++) {
-                    if (tabs[i].isSelected() != (i == page)) tabs[i].setSelected(i == page);
-                    if (i != page && tabs[i].isActivated()) tabs[i].setActivated(false);
-                }
+                return Math.max(0, Math.min(tabs.length - 1, page));
             } catch (ReflectiveOperationException ignored) {
-                // The pager was proven to have this method above.
+                return 0;
             }
-            return true;
         });
-        LiquidGlassController controller = new LiquidGlassController(bar, null, true);
         controller.install();
+        app.template.extension.zalo.navigation.TabLabels.attach(bar, tabs);
         View lens = controller.lens();
         float[] start = new float[2];
         Runnable held = hold::run;
