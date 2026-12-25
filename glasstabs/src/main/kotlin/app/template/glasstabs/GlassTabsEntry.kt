@@ -185,6 +185,13 @@ object GlassTabsEntry {
                         }
                     }
                 }
+                } else if (look.intValue == 1) {
+                    SouthstarTabs(
+                        count = tabs.size,
+                        selected = { index.intValue },
+                        select = { index.intValue = it; select.accept(it) },
+                        backdrop = backdrop
+                    ) { icon(tabs[it]) }
                 } else {
                     PillTabs(
                         style = look.intValue,
