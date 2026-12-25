@@ -29,8 +29,16 @@ public final class ZaloSouthstarBar {
         frame.getViewTreeObserver().addOnPreDrawListener(() -> {
             try {
                 int page = (Integer) current.invoke(pager);
+                // Any other child of the row must not claim the selection either.
+                for (int i = 0; i < strip.getChildCount(); i++) {
+                    View child = strip.getChildAt(i);
+                    if (java.util.Arrays.asList(tabs).indexOf(child) >= 0) continue;
+                    if (child.isSelected()) child.setSelected(false);
+                    if (child.isActivated()) child.setActivated(false);
+                }
                 for (int i = 0; i < tabs.length; i++) {
                     if (tabs[i].isSelected() != (i == page)) tabs[i].setSelected(i == page);
+                    if (i != page && tabs[i].isActivated()) tabs[i].setActivated(false);
                 }
             } catch (ReflectiveOperationException ignored) {
                 // The pager was proven to have this method above.

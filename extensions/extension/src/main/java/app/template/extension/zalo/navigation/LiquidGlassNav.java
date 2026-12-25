@@ -424,7 +424,7 @@ public final class LiquidGlassNav {
                 tab.setBackground(null);
                 tab.setElevation(0f);
                 view.addView(tab, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight));
-                if (tab instanceof ViewGroup) {
+                if (tab instanceof ViewGroup && !southstar(tab.getContext())) {
                     try {
                         indicator = GlassTabIndicator.attach(view, (ViewGroup) tab, pager, base, dark);
                         if (indicator != null) indicator.applyConfig(config);
@@ -474,7 +474,7 @@ public final class LiquidGlassNav {
 
         void applyInset(int bottomInset) {
             ViewGroup.LayoutParams tabParams = tab.getLayoutParams();
-            if (tabParams != null && tabParams.height != barHeight) {
+            if (!southstar(tab.getContext()) && tabParams != null && tabParams.height != barHeight) {
                 tabParams.height = barHeight;
                 tab.setLayoutParams(tabParams);
             }
@@ -539,6 +539,11 @@ public final class LiquidGlassNav {
             frame.addView(bar, frame.indexOfChild(glass) + 1, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(frame, 96), Gravity.BOTTOM));
             placeKyant();
+        }
+
+        private static boolean southstar(Context context) {
+            return app.template.extension.zalo.settings.NezumiPrefs.integer(context,
+                app.template.extension.zalo.glass.GlassHub.STYLE, 0) == 1;
         }
 
         /** southstar21's own bar in place of our pill; chosen at start because it moves Zalo's views. */
