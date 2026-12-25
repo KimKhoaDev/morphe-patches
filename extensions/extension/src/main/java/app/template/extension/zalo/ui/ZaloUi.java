@@ -695,6 +695,17 @@ public final class ZaloUi {
         scroll.setBackgroundColor(sectionColor(context, darkMode));
         LinearLayout list = new LinearLayout(context);
         list.setTag("nezumi-list");
+        page.setOnShowListener(shown -> {
+            float rise = dp(context, 28);
+            for (int i = 0; i < Math.min(14, list.getChildCount()); i++) {
+                android.view.View row = list.getChildAt(i);
+                float alpha = row.getAlpha();
+                row.setAlpha(0f);
+                row.setTranslationY(rise);
+                row.animate().alpha(alpha).translationY(0f).setStartDelay(i * 35L).setDuration(460)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 1f, 0.35f, 1f)).start();
+            }
+        });
         list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list);
         screen.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));

@@ -47,7 +47,9 @@ final class KyantTabs {
             };
             IntConsumer select = position -> tabs[position].performClick();
             NezumiPrefs.of(context).edit().putBoolean(PENDING, true).commit();
-            View bar = (View) factory(context).invoke(null, context, pager, tabs, selected, select, baseColor);
+            View bar = (View) factory(context).invoke(null, context, pager, tabs, selected, select, baseColor,
+                (IntSupplier) () -> NezumiPrefs.integer(context, app.template.extension.zalo.glass.GlassHub.STYLE, 0),
+                (Runnable) () -> app.template.extension.zalo.glass.GlassHub.show(context));
             tabBar.postDelayed(() -> NezumiPrefs.of(context).edit().putBoolean(PENDING, false).apply(), 4000);
             return bar;
         } catch (Exception | LinkageError failure) {
@@ -74,7 +76,8 @@ final class KyantTabs {
         ClassLoader loader = new InMemoryDexClassLoader(ByteBuffer.wrap(bytes.toByteArray()),
             Context.class.getClassLoader());
         factory = loader.loadClass("app.template.glasstabs.GlassTabsEntry").getMethod("create",
-            Context.class, View.class, View[].class, IntSupplier.class, IntConsumer.class, int.class);
+            Context.class, View.class, View[].class, IntSupplier.class, IntConsumer.class, int.class,
+            IntSupplier.class, Runnable.class);
         return factory;
     }
 

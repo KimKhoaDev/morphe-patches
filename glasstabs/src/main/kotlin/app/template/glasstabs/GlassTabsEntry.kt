@@ -3,6 +3,10 @@ package app.template.glasstabs
 import android.content.Context
 import android.view.View
 import android.view.ViewTreeObserver
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,9 +68,12 @@ object GlassTabsEntry {
         selected: IntSupplier,
         select: IntConsumer,
         baseColor: Int,
+        style: IntSupplier,
+        longPress: Runnable,
     ): View {
         val index = mutableIntStateOf(selected.asInt)
         val frame = mutableIntStateOf(0)
+        val look = mutableIntStateOf(style.asInt)
         val view = ComposeView(context)
         val owner = Owner()
         view.setViewTreeLifecycleOwner(owner)
@@ -79,6 +86,7 @@ object GlassTabsEntry {
 
         val preDraw = ViewTreeObserver.OnPreDrawListener {
             index.intValue = selected.asInt
+            look.intValue = style.asInt
             if (source.isDirty || tabs.any { it.isDirty }) frame.intValue++
             true
         }
@@ -108,7 +116,23 @@ object GlassTabsEntry {
                 while (true) androidx.compose.runtime.withFrameNanos { frame.intValue++ }
             }
             val backdrop = rememberLayerBackdrop()
-            Box(Modifier.fillMaxSize().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+            Box(
+                // Holding the last tab opens the settings hub; watched without taking the touch.
+                Modifier.fillMaxSize().clearAndSetSemantics {}.pointerInput(Unit) {
+                    awaitEachGesture {
+                        val start = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        if (start.position.x < size.width * (tabs.size - 1f) / tabs.size) return@awaitEachGesture
+                        val ended = withTimeoutOrNull(600L) {
+                            do {
+                                val change = awaitPointerEvent(PointerEventPass.Initial).changes.first()
+                            } while (change.pressed &&
+                                (change.position - start.position).getDistance() < viewConfiguration.touchSlop)
+                        }
+                        if (ended == null) longPress.run()
+                    }
+                },
+                contentAlignment = Alignment.Center
+            ) {
                 // Zalo's page, recorded for the glass to refract; never shown a second time.
                 Spacer(
                     Modifier
@@ -133,6 +157,21 @@ object GlassTabsEntry {
                             }
                         }
                 )
+                val icon: @androidx.compose.runtime.Composable (android.view.View) -> Unit = { tab ->
+                    Spacer(
+                        Modifier.fillMaxSize().drawBehind {
+                            frame.intValue
+                            drawIntoCanvas { canvas ->
+                                val native = canvas.nativeCanvas
+                                val save = native.save()
+                                native.translate((size.width - tab.width) / 2f, (size.height - tab.height) / 2f)
+                                tab.draw(native)
+                                native.restoreToCount(save)
+                            }
+                        }
+                    )
+                }
+                if (look.intValue == 0) {
                 LiquidBottomTabs(
                     selectedTabIndex = { index.intValue },
                     onTabSelected = { if (it != selected.asInt) select.accept(it) },
@@ -142,20 +181,18 @@ object GlassTabsEntry {
                 ) {
                     tabs.forEachIndexed { position, tab ->
                         LiquidBottomTab({ index.intValue = position; select.accept(position) }) {
-                            Spacer(
-                                Modifier.fillMaxSize().drawBehind {
-                                    frame.intValue
-                                    drawIntoCanvas { canvas ->
-                                        val native = canvas.nativeCanvas
-                                        val save = native.save()
-                                        native.translate((size.width - tab.width) / 2f, (size.height - tab.height) / 2f)
-                                        tab.draw(native)
-                                        native.restoreToCount(save)
-                                    }
-                                }
-                            )
+                            icon(tab)
                         }
                     }
+                }
+                } else {
+                    PillTabs(
+                        style = look.intValue,
+                        count = tabs.size,
+                        selected = { index.intValue },
+                        select = { index.intValue = it; select.accept(it) },
+                        backdrop = backdrop
+                    ) { icon(tabs[it]) }
                 }
             }
         }
