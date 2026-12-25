@@ -441,7 +441,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         // The strip's padding grows the pill from the tabs' own height (48dp) to the chosen one.
         ViewGroup strip = tabs.strip();
         View firstTab = strip != null && strip.getChildCount() > 0 ? strip.getChildAt(0) : null;
-        int tabsHeight = firstTab != null && firstTab.getHeight() > 0 ? firstTab.getHeight() : dp(48);
+        int tabsHeight = zaloMode ? dp(52) : (firstTab != null && firstTab.getHeight() > 0 ? firstTab.getHeight() : dp(48));
         int lift = !zaloMode && firstTab != null ? contentLift(firstTab) : 0;
         if (appliedForWidth == width && appliedForTabsHeight == tabsHeight && appliedLift == lift) return;
         appliedForWidth = width;
@@ -513,6 +513,14 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private void enforceStripPadding() {
         ViewGroup strip = tabs.strip();
         if (strip == null || stripLeft < 0) return;
+        if (zaloMode && appliedForTabsHeight > 0) {
+            ViewGroup.LayoutParams lp = strip.getLayoutParams();
+            int wantHeight = appliedForTabsHeight + stripTop + stripBottom;
+            if (lp != null && lp.height != wantHeight) {
+                lp.height = wantHeight;
+                strip.setLayoutParams(lp);
+            }
+        }
         if (strip.getPaddingLeft() != stripLeft || strip.getPaddingTop() != stripTop
                 || strip.getPaddingRight() != stripRight || strip.getPaddingBottom() != stripBottom) {
             strip.setPadding(stripLeft, stripTop, stripRight, stripBottom);

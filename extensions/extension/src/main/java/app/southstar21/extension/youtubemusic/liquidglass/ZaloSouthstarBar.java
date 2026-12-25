@@ -22,10 +22,20 @@ public final class ZaloSouthstarBar {
             // Their controller wants the row of tabs as the first child of the bar.
             ((ViewGroup) strip.getParent()).removeView(strip);
             bar = new FrameLayout(tabBar.getContext());
-            bar.addView(strip, new FrameLayout.LayoutParams(-1, -1));
+            bar.addView(strip, new FrameLayout.LayoutParams(-1, -2));
         }
         float density = frame.getResources().getDisplayMetrics().density;
-        frame.addView(bar, new FrameLayout.LayoutParams(-1, Math.round(64 * density), android.view.Gravity.BOTTOM));
+        int dimen = frame.getResources().getIdentifier("height_tab_main", "dimen", frame.getContext().getPackageName());
+        int tabHeight = dimen != 0 ? frame.getResources().getDimensionPixelSize(dimen) : Math.round(52 * density);
+        ViewGroup.LayoutParams stripLp = strip.getLayoutParams();
+        if (stripLp != null) {
+            stripLp.height = tabHeight;
+            strip.setLayoutParams(stripLp);
+        } else {
+            strip.setLayoutParams(new FrameLayout.LayoutParams(-1, tabHeight));
+        }
+        // WRAP_CONTENT lets LiquidGlassController's strip padding grow the bar instead of shrinking the tabs.
+        frame.addView(bar, new FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM));
         LiquidGlassController controller = new LiquidGlassController(bar, null, true);
         controller.setZaloMode(() -> {
             try {
