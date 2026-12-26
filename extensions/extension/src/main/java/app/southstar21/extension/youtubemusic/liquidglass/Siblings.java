@@ -62,6 +62,8 @@ final class Siblings {
             save = canvas.save();
             canvas.translate(child.getLeft() + child.getTranslationX(), child.getTop() + child.getTranslationY());
         }
+        // Zalo: the sibling is a ViewPager, and View.draw ignores its scroll (the current page).
+        canvas.translate(-child.getScrollX(), -child.getScrollY());
         child.draw(canvas);
         canvas.restoreToCount(save);
     }

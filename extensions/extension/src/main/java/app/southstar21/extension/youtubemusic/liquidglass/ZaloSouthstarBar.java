@@ -48,6 +48,37 @@ public final class ZaloSouthstarBar {
         controller.install();
         app.template.extension.zalo.navigation.TabLabels.attach(bar, tabs);
         View lens = controller.lens();
+        // Their controller re-captures on layout changes and touches, else once a second, and a
+        // scrolling list triggers neither. Re-capture on every screen frame while the bar is shown.
+        java.lang.reflect.Field glassField = LiquidGlassController.class.getDeclaredField("glass");
+        java.lang.reflect.Field blurField = LiquidGlassController.class.getDeclaredField("bottomBlur");
+        glassField.setAccessible(true);
+        blurField.setAccessible(true);
+        android.view.Choreographer.FrameCallback live = new android.view.Choreographer.FrameCallback() {
+            @Override public void doFrame(long nanos) {
+                if (!bar.isAttachedToWindow()) return;
+                try {
+                    if (bar.isShown() && bar.getWindowVisibility() == View.VISIBLE) {
+                        ((LiquidGlassDrawable) glassField.get(controller)).refreshBackdrop();
+                        EdgeBlurView blur = (EdgeBlurView) blurField.get(controller);
+                        if (blur != null) blur.refreshBackdrop();
+                        lens.invalidate();
+                    }
+                } catch (IllegalAccessException impossible) {
+                    return;
+                }
+                android.view.Choreographer.getInstance().postFrameCallback(this);
+            }
+        };
+        bar.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) {
+                android.view.Choreographer.getInstance().postFrameCallback(live);
+            }
+            @Override public void onViewDetachedFromWindow(View view) {
+                android.view.Choreographer.getInstance().removeFrameCallback(live);
+            }
+        });
+        if (bar.isAttachedToWindow()) android.view.Choreographer.getInstance().postFrameCallback(live);
         float[] start = new float[2];
         Runnable held = hold::run;
         lens.setOnTouchListener((view, event) -> {
