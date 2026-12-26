@@ -44,6 +44,12 @@ final class Motion {
         }
     }
 
+    /** Finishes any entrance animation on the view so another can take over. */
+    static void cancel(View view) {
+        Object running = view.getTag(RUNNING);
+        if (running instanceof ValueAnimator) ((ValueAnimator) running).end();
+    }
+
     static void play(View view, String target) {
         Context context = view.getContext();
         int effect = NezumiPrefs.integer(context, target + "_effect", defaultEffect(target));

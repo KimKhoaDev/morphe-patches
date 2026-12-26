@@ -1,25 +1,12 @@
 package app.template.extension.zalo.glass;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.content.Context;
-import android.content.res.Configuration;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.RectF;
-import android.os.Build;
 import android.text.Editable;
-import android.text.Layout;
-import android.text.StaticLayout;
-import android.text.TextPaint;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.LinearInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import java.util.Collections;
 import java.util.Set;
@@ -29,7 +16,7 @@ import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.settings.NezumiPrefs;
 
-/** On send, the typed text lifts out of the input, grows a bubble and flies to the new message. */
+/** On send, the new message slides up out of the input bar. */
 final class SendMorph {
     private SendMorph() { }
 
@@ -82,25 +69,38 @@ final class SendMorph {
         if (list == null) return;
         Set<View> old = Collections.newSetFromMap(new WeakHashMap<>());
         for (int i = 0; i < list.getChildCount(); i++) old.add(list.getChildAt(i));
-        float startX = at[0] + input.getTotalPaddingLeft();
-        float startY = at[1] + input.getTotalPaddingTop();
-        TextPaint paint = new TextPaint(input.getPaint());
-        paint.setColor(input.getCurrentTextColor());
-        int[] frames = {0};
-        input.postOnAnimation(new Runnable() {
-            @Override public void run() {
+        int inputTop = at[1];
+        // Pre-draw runs after the new row is laid out and before it is ever shown, so it never flashes
+        // at its final place first.
+        android.view.ViewTreeObserver.OnPreDrawListener listener = new android.view.ViewTreeObserver.OnPreDrawListener() {
+            private final long until = android.os.SystemClock.uptimeMillis() + 900;
+
+            @Override public boolean onPreDraw() {
                 View row = null;
                 for (int i = 0; i < list.getChildCount(); i++) {
                     View child = list.getChildAt(i);
                     if (!old.contains(child) && (row == null || child.getBottom() > row.getBottom())) row = child;
                 }
-                if (row != null && row.getHeight() > 0 && row.getBottom() > list.getHeight() / 2) {
-                    fly(input, list, row, text, paint, startX, startY);
-                } else if (++frames[0] < 40) {
-                    input.postOnAnimation(this);
+                boolean found = row != null && row.getHeight() > 0 && row.getBottom() > list.getHeight() / 2;
+                if (found) slide(list, row, inputTop);
+                if (found || android.os.SystemClock.uptimeMillis() > until) {
+                    input.getViewTreeObserver().removeOnPreDrawListener(this);
                 }
+                return true;
             }
-        });
+        };
+        input.getViewTreeObserver().addOnPreDrawListener(listener);
+    }
+
+    /** The message rises out from behind the input bar into its place. */
+    private static void slide(ViewGroup list, View row, int inputTop) {
+        Motion.cancel(row);
+        int[] at = new int[2];
+        list.getLocationInWindow(at);
+        float distance = Math.max(row.getHeight(), inputTop - (at[1] + row.getTop()));
+        row.setTranslationY(distance);
+        row.animate().translationY(0f).setStartDelay(0).setDuration(340)
+            .setInterpolator(new PathInterpolator(0.2f, 0.9f, 0.2f, 1f)).start();
     }
 
     private static ViewGroup findList(View view, int inputTop, int depth) {
@@ -119,94 +119,5 @@ final class SendMorph {
             if (found != null) return found;
         }
         return null;
-    }
-
-    /** The bubble's own TextView, when the row is built from views rather than drawn by hand. */
-    private static TextView label(View view, String text) {
-        if (view instanceof TextView && ((TextView) view).getText().toString().trim().equals(text)) {
-            return (TextView) view;
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                TextView found = label(group.getChildAt(i), text);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private static void fly(EditText input, ViewGroup list, View row, String text, TextPaint paint,
-            float startX, float startY) {
-        ViewGroup decor = (ViewGroup) input.getRootView();
-        float d = input.getResources().getDisplayMetrics().density;
-        int maxWidth = Math.round(decor.getWidth() * 0.68f);
-        int width = Math.min(maxWidth, (int) Math.ceil(Layout.getDesiredWidth(text, paint)) + 1);
-        StaticLayout layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, width)
-            .setMaxLines(8).build();
-        TextView target = label(row, text);
-        float endX;
-        float endY;
-        int[] at = new int[2];
-        if (target != null && target.getWidth() > 0) {
-            target.getLocationInWindow(at);
-            endX = at[0] + target.getTotalPaddingLeft();
-            endY = at[1] + target.getTotalPaddingTop() - row.getTranslationY();
-        } else {
-            // A hand-drawn row: own messages sit at the right edge, above the time.
-            list.getLocationInWindow(at);
-            endX = at[0] + list.getWidth() - width - 24 * d;
-            endY = at[1] + row.getBottom() - layout.getHeight() - 26 * d;
-        }
-        boolean dark = (input.getResources().getConfiguration().uiMode
-            & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int bubble = dark ? 0x0B3A5C : 0xD5F1FF;
-        float[] p = {0f};
-        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        RectF box = new RectF();
-        PathInterpolator across = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
-        float toX = endX;
-        float toY = endY;
-        View ghost = new View(input.getContext()) {
-            @Override protected void onDraw(Canvas canvas) {
-                float t = p[0];
-                // Sideways eases while height springs, which bends the path into an arc.
-                float x = startX + (toX - startX) * across.getInterpolation(t);
-                float rise = (float) (1 - Math.exp(-6 * t) * Math.cos(7 * t));
-                float y = startY + (toY - startY) * (t >= 1f ? 1f : rise);
-                float lift = (float) Math.sin(Math.PI * Math.min(1f, t));
-                float padX = 12 * d * Math.min(1f, t * 3f);
-                float padY = 8 * d * Math.min(1f, t * 3f);
-                box.set(x - padX, y - padY, x + layout.getWidth() + padX, y + layout.getHeight() + padY);
-                int save = canvas.save();
-                float scale = 1f + 0.05f * lift;
-                canvas.scale(scale, scale, box.centerX(), box.centerY());
-                fill.setColor(Math.round(255 * Math.min(1f, t * 4f)) << 24 | bubble);
-                fill.setShadowLayer(14 * d * lift + 0.1f, 0, 6 * d * lift, 0x55000000);
-                float radius = 24 * d + (16 * d - 24 * d) * t;
-                canvas.drawRoundRect(box, radius, radius, fill);
-                canvas.translate(x, y);
-                layout.draw(canvas);
-                canvas.restoreToCount(save);
-            }
-        };
-        ghost.layout(0, 0, decor.getWidth(), decor.getHeight());
-        decor.getOverlay().add(ghost);
-        // Transition alpha leaves the alpha that row animations and Zalo use alone.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) row.setTransitionAlpha(0f);
-        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(520);
-        animator.setInterpolator(new LinearInterpolator());
-        animator.addUpdateListener(a -> {
-            p[0] = (float) a.getAnimatedValue();
-            ghost.invalidate();
-        });
-        animator.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator animation) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) row.setTransitionAlpha(1f);
-                decor.getOverlay().remove(ghost);
-            }
-        });
-        animator.start();
     }
 }
