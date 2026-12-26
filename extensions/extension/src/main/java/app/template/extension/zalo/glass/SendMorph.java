@@ -5,7 +5,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.PathInterpolator;
 import android.widget.EditText;
 
 import java.util.Collections;
@@ -16,7 +15,7 @@ import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.settings.NezumiPrefs;
 
-/** On send, the new message slides up out of the input bar. */
+/** On send, the new message flies out of the input bar. */
 final class SendMorph {
     private SendMorph() { }
 
@@ -69,7 +68,8 @@ final class SendMorph {
         if (list == null) return;
         Set<View> old = Collections.newSetFromMap(new WeakHashMap<>());
         for (int i = 0; i < list.getChildCount(); i++) old.add(list.getChildAt(i));
-        int inputTop = at[1];
+        float fromX = at[0] + input.getTotalPaddingLeft();
+        float fromY = at[1] + input.getHeight() / 2f;
         // Pre-draw runs after the new row is laid out and before it is ever shown, so it never flashes
         // at its final place first.
         android.view.ViewTreeObserver.OnPreDrawListener listener = new android.view.ViewTreeObserver.OnPreDrawListener() {
@@ -82,7 +82,7 @@ final class SendMorph {
                     if (!old.contains(child) && (row == null || child.getBottom() > row.getBottom())) row = child;
                 }
                 boolean found = row != null && row.getHeight() > 0 && row.getBottom() > list.getHeight() / 2;
-                if (found) slide(list, row, inputTop);
+                if (found) fly(input, row, fromX, fromY);
                 if (found || android.os.SystemClock.uptimeMillis() > until) {
                     input.getViewTreeObserver().removeOnPreDrawListener(this);
                 }
@@ -92,15 +92,76 @@ final class SendMorph {
         input.getViewTreeObserver().addOnPreDrawListener(listener);
     }
 
-    /** The message rises out from behind the input bar into its place. */
-    private static void slide(ViewGroup list, View row, int inputTop) {
+    /** The real message takes off from the typed text and flies over the input bar into its place. */
+    private static void fly(EditText input, View row, float fromX, float fromY) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return;
         Motion.cancel(row);
-        int[] at = new int[2];
-        list.getLocationInWindow(at);
-        float distance = Math.max(row.getHeight(), inputTop - (at[1] + row.getTop()));
-        row.setTranslationY(distance);
-        row.animate().translationY(0f).setStartDelay(0).setDuration(340)
-            .setInterpolator(new PathInterpolator(0.2f, 0.9f, 0.2f, 1f)).start();
+        ViewGroup decor = (ViewGroup) input.getRootView();
+        int[] to = new int[2];
+        row.getLocationInWindow(to);
+        android.graphics.Rect bubble = bubble(row);
+        float dx = fromX - (to[0] + bubble.left);
+        float dy = fromY - (to[1] + bubble.exactCenterY());
+        float[] p = {0f};
+        View flight = new View(input.getContext()) {
+            @Override protected void onDraw(android.graphics.Canvas canvas) {
+                float t = p[0];
+                // Height leads and sideways follows, so the path curves up and across.
+                float up = 1f - (float) Math.pow(1f - t, 3);
+                float across = t * t * (3f - 2f * t);
+                float scale = 0.85f + 0.15f * up;
+                int save = canvas.save();
+                canvas.translate(to[0] + dx * (1f - across), to[1] + dy * (1f - up));
+                canvas.scale(scale, scale, bubble.left, bubble.exactCenterY());
+                row.draw(canvas);
+                canvas.restoreToCount(save);
+            }
+        };
+        flight.layout(0, 0, decor.getWidth(), decor.getHeight());
+        decor.getOverlay().add(flight);
+        // Hides only the copy in the list; drawing it by hand above is unaffected.
+        row.setTransitionAlpha(0f);
+        android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(460);
+        animator.setInterpolator(new android.view.animation.LinearInterpolator());
+        animator.addUpdateListener(a -> {
+            p[0] = (float) a.getAnimatedValue();
+            flight.invalidate();
+        });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                row.setTransitionAlpha(1f);
+                decor.getOverlay().remove(flight);
+            }
+        });
+        animator.start();
+    }
+
+    /** Where the row actually paints something: the bubble, without the row's empty width. */
+    private static android.graphics.Rect bubble(View row) {
+        android.graphics.Rect whole = new android.graphics.Rect(0, 0, row.getWidth(), row.getHeight());
+        try {
+            android.graphics.Bitmap copy = android.graphics.Bitmap.createBitmap(row.getWidth(), row.getHeight(),
+                android.graphics.Bitmap.Config.ARGB_8888);
+            row.draw(new android.graphics.Canvas(copy));
+            int[] line = new int[copy.getWidth()];
+            android.graphics.Rect found = new android.graphics.Rect(copy.getWidth(), copy.getHeight(), 0, 0);
+            for (int y = 0; y < copy.getHeight(); y += 3) {
+                copy.getPixels(line, 0, line.length, 0, y, line.length, 1);
+                for (int x = 0; x < line.length; x += 3) {
+                    if (line[x] >>> 24 < 40) continue;
+                    found.left = Math.min(found.left, x);
+                    found.top = Math.min(found.top, y);
+                    found.right = Math.max(found.right, x + 1);
+                    found.bottom = Math.max(found.bottom, y + 1);
+                }
+            }
+            copy.recycle();
+            return found.right > found.left ? found : whole;
+        } catch (RuntimeException unreadable) {
+            // A row with a GPU-only picture cannot be copied; fly it from its left edge instead.
+            return whole;
+        }
     }
 
     private static ViewGroup findList(View view, int inputTop, int depth) {
