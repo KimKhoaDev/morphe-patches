@@ -198,6 +198,8 @@ public final class GlassHub {
 
         private void animations() {
             push(vi ? "Hoạt ảnh" : "Animations", list -> {
+                caption(list, vi ? "TRÒ CHUYỆN" : "CHAT");
+                toggle(group(list), vi ? "Tin nhắn bay khi gửi" : "Morph on send", SendMorph.ENABLED, true);
                 motion(list, vi ? "DÒNG DANH SÁCH" : "LIST ROWS", Motion.ROWS);
                 motion(list, vi ? "HỘP THOẠI" : "DIALOGS", Motion.DIALOG);
                 motion(list, vi ? "MÀN HÌNH" : "SCREENS", Motion.SCREEN);

@@ -125,6 +125,7 @@ public final class GlassEverywhere {
     private static void scan(Activity activity, View decor) {
         try {
             findLists(decor, 0);
+            SendMorph.scan(decor, 0);
             app.template.extension.zalo.navigation.DemoScreen.scan(activity, decor);
             DemoMode.scan(activity, decor);
             if (NezumiPrefs.bool(activity, DIALOGS, true)) {
