@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import app.template.extension.zalo.glass.GlassHub;
 import app.template.extension.zalo.settings.NezumiPrefs;
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -30,11 +29,12 @@ import app.template.extension.zalo.ui.ZaloUi;
 public final class TabLabels {
     private TabLabels() { }
 
+    public static final String ALWAYS_LABELS = "glass_tab_always_labels";
     private static final int ATTACHED_TAG = 0x7E4E5A91;
     private static final String SYNTHETIC_TAG = "nezumi-tab-label";
 
     public static boolean alwaysShown(Context context) {
-        return NezumiPrefs.bool(context, GlassHub.ALWAYS_LABELS, false);
+        return NezumiPrefs.bool(context, ALWAYS_LABELS, false);
     }
 
     /**

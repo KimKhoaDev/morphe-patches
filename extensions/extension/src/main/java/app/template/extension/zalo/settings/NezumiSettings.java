@@ -174,6 +174,38 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LOCKED_CHATS);
     }
 
+    public static void attachAutoReplies(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_AUTO_REPLIES);
+    }
+
+    public static void attachHideUpdatePrompts(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_UPDATE_PROMPTS);
+    }
+
+    public static void attachViewStoriesAnonymously(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ANONYMOUS_STORIES);
+    }
+
+    public static void attachHighQualityVoice(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_HIGH_QUALITY_VOICE);
+    }
+
+    public static void attachRemovePhotoMetadata(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_PHOTO_METADATA);
+    }
+
+    public static void attachSendVideosInHighQuality(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_VIDEO_QUALITY);
+    }
+
+    public static void attachTranslateWithGoogle(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TRANSLATE);
+    }
+
+    public static void attachBlockTelemetry(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TELEMETRY);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -223,9 +255,17 @@ public final class NezumiSettings {
             case "attachAutoSkinFilter": return NezumiSettingsPage.FEATURE_AUTO_SKIN_FILTER;
             case "attachCameraCapture": return NezumiSettingsPage.FEATURE_CAMERA_CAPTURE;
             case "attachBugLog": return NezumiSettingsPage.FEATURE_BUG_LOG;
+            case "attachAutoReplies": return NezumiSettingsPage.FEATURE_AUTO_REPLIES;
             case "attachBackupFrequency": return NezumiSettingsPage.FEATURE_BACKUP_FREQUENCY;
             case "attachCollapseChatHeaderButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_CHAT_HEADER;
             case "attachLockedChats": return NezumiSettingsPage.FEATURE_LOCKED_CHATS;
+            case "attachHideUpdatePrompts": return NezumiSettingsPage.FEATURE_UPDATE_PROMPTS;
+            case "attachViewStoriesAnonymously": return NezumiSettingsPage.FEATURE_ANONYMOUS_STORIES;
+            case "attachHighQualityVoice": return NezumiSettingsPage.FEATURE_HIGH_QUALITY_VOICE;
+            case "attachRemovePhotoMetadata": return NezumiSettingsPage.FEATURE_PHOTO_METADATA;
+            case "attachSendVideosInHighQuality": return NezumiSettingsPage.FEATURE_VIDEO_QUALITY;
+            case "attachTranslateWithGoogle": return NezumiSettingsPage.FEATURE_TRANSLATE;
+            case "attachBlockTelemetry": return NezumiSettingsPage.FEATURE_TELEMETRY;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }

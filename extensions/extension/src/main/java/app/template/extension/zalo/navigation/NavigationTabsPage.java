@@ -27,7 +27,7 @@ public final class NavigationTabsPage {
     public static View settingsRow(Context context, boolean darkMode, boolean vietnamese, Runnable onChanged) {
         SearchIndex.Entry entry = SearchIndex.of("navigation_tabs");
         String title = entry.title(vietnamese);
-        View row = SearchIndex.row(context, entry, ZaloUi.icon(context, "nav_tabs", darkMode), true, darkMode, null);
+        View row = SearchIndex.row(context, entry, true, darkMode);
         TextView label = ZaloUi.rowTitle(row);
         Runnable update = () -> ZaloUi.setRowNote(label, title, summary(context, vietnamese), darkMode);
         update.run();
@@ -86,10 +86,10 @@ public final class NavigationTabsPage {
             vietnamese ? "Luôn hiện tên tab" : "Always show tab labels",
             "nav_tabs",
             app.template.extension.zalo.settings.NezumiPrefs.bool(
-                context, app.template.extension.zalo.glass.GlassHub.ALWAYS_LABELS, false),
+                context, TabLabels.ALWAYS_LABELS, false),
             darkMode,
             (button, checked) -> app.template.extension.zalo.settings.NezumiPrefs.of(context)
-                .edit().putBoolean(app.template.extension.zalo.glass.GlassHub.ALWAYS_LABELS, checked).apply());
+                .edit().putBoolean(TabLabels.ALWAYS_LABELS, checked).apply());
         ZaloUi.setRowNote(ZaloUi.rowTitle(alwaysLabels),
             vietnamese ? "Luôn hiện tên tab" : "Always show tab labels",
             vietnamese ? "Hiện chữ dưới tất cả biểu tượng tab" : "Keep text visible under every tab icon",

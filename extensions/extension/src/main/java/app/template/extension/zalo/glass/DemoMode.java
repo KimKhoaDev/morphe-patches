@@ -105,7 +105,7 @@ final class DemoMode {
             list.addView(row);
         }
         TextView settings = pill(activity, "Glass settings", 0xFF2C2C2E);
-        settings.setOnClickListener(view -> GlassHub.show(activity, view));
+        settings.setOnClickListener(view -> app.template.extension.zalo.settings.NezumiSettingsPage.open(activity, "glass_tab_style"));
         list.addView(settings);
         TextView close = pill(activity, "Close demo", 0xFF0A84FF);
         close.setOnClickListener(view -> page.dismiss());

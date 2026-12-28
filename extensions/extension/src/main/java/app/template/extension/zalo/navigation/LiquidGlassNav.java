@@ -530,7 +530,7 @@ public final class LiquidGlassNav {
             if (kyant != null || kyantTried || tab.getWidth() <= 0) return;
             kyantTried = true;
             if (app.template.extension.zalo.settings.NezumiPrefs.integer(tab.getContext(),
-                    app.template.extension.zalo.glass.GlassHub.STYLE, 0) == 1 && attachSouthstar()) return;
+                    "glass_tab_style", 0) == 1 && attachSouthstar()) return;
             View[] items = KyantTabs.items(tab);
             if (items != null) TabLabels.attach(tab, items);
             View bar = KyantTabs.create(tab, pager, baseColor(frame, tab.getContext()));
@@ -545,7 +545,7 @@ public final class LiquidGlassNav {
 
         private static boolean southstar(Context context) {
             return app.template.extension.zalo.settings.NezumiPrefs.integer(context,
-                app.template.extension.zalo.glass.GlassHub.STYLE, 0) == 1;
+                "glass_tab_style", 0) == 1;
         }
 
         /** southstar21's own bar in place of our pill; chosen at start because it moves Zalo's views. */
@@ -556,7 +556,7 @@ public final class LiquidGlassNav {
                 Context context = tab.getContext();
                 kyant = app.southstar21.extension.youtubemusic.liquidglass.ZaloSouthstarBar.attach(
                     (FrameLayout) frame, (ViewGroup) tab, tabs, pager,
-                    () -> app.template.extension.zalo.glass.GlassHub.show(context, tabs[tabs.length - 1]));
+                    () -> { });
                 glass.setAlpha(0f);
                 glass.setVisibility(View.GONE);
                 return true;

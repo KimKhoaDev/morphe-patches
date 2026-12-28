@@ -523,7 +523,7 @@ public final class ZaloUi {
     }
 
     /** Prefer Zalo's own design-system switch; fall back to a look-alike when it is unavailable. */
-    private static CompoundButton zaloSwitch(Context context, boolean darkMode) {
+    public static CompoundButton zaloSwitch(Context context, boolean darkMode) {
         try {
             CompoundButton native_ = (CompoundButton) Class.forName("com.zing.zalo.zdesign.component.Switch")
                 .getConstructor(Context.class).newInstance(context);
@@ -707,13 +707,58 @@ public final class ZaloUi {
     }
 
     /** View tag of the title in {@link #page}'s top bar, for pages that change their title while open. */
+    /**
+     * Rounds each run of rows between headings into an inset card. Rows keep their own backgrounds, which
+     * search highlighting uses; only their outline and margins change.
+     */
+    private static void cards(LinearLayout list, Context context) {
+        int side = dp(context, 14);
+        float radius = dp(context, 26);
+        int count = list.getChildCount();
+        for (int i = 0; i < count; i++) {
+            android.view.View row = list.getChildAt(i);
+            if (row.getTag(ROW_DIVIDER_KEY) == null) continue;
+            boolean first = !cardRow(list, i - 1);
+            boolean last = !cardRow(list, i + 1);
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) row.getLayoutParams();
+            int top = first ? dp(context, 6) : 0;
+            if (params.leftMargin != side || params.topMargin != top) {
+                params.setMargins(side, top, side, 0);
+                row.setLayoutParams(params);
+            }
+            ((android.view.View) row.getTag(ROW_DIVIDER_KEY)).setAlpha(last ? 0f : 1f);
+            row.setClipToOutline(true);
+            row.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(android.view.View view, android.graphics.Outline outline) {
+                    // Past an edge that is not the end of the card, the corner falls outside the row.
+                    outline.setRoundRect(0, first ? 0 : -(int) radius, view.getWidth(),
+                        view.getHeight() + (last ? 0 : (int) radius), radius);
+                }
+            });
+        }
+    }
+
+    private static boolean cardRow(LinearLayout list, int index) {
+        if (index < 0 || index >= list.getChildCount()) return false;
+        android.view.View view = list.getChildAt(index);
+        return view.getVisibility() == android.view.View.VISIBLE && view.getTag(ROW_DIVIDER_KEY) != null;
+    }
+
+    /** View tag of the title in {@link #page}'s top bar, for pages that change their title while open. */
     public static final String PAGE_TITLE_TAG = "nezumi-page-title";
 
     public static Dialog page(Context context, String title, boolean darkMode) {
+        // Modern UI: the flat theme header of Zalo's white headers, no accent (as on the main screen).
+        return page(context, title, darkMode, ModernHeader.pagesUseFlatHeader(context));
+    }
+
+    /** {@link #page(Context, String, boolean)} with the header kind chosen by the caller: flat or coloured. */
+    public static Dialog page(Context context, String title, boolean darkMode, boolean flat) {
         Dialog page = new Dialog(context);
         page.requestWindowFeature(Window.FEATURE_NO_TITLE);
         int canvas = sectionColor(context, darkMode);
         int onHeader = textColor(context, darkMode);
+        int[] accentHeader = null;
         LinearLayout screen = new LinearLayout(context);
         screen.setOrientation(LinearLayout.VERTICAL);
         screen.setBackgroundColor(canvas);
@@ -763,6 +808,8 @@ public final class ZaloUi {
         list.setTag("nezumi-list");
         list.setPadding(0, dp(context, 4), 0, dp(context, 36));
         page.setOnShowListener(shown -> {
+            cards(list, context);
+            list.getViewTreeObserver().addOnGlobalLayoutListener(() -> cards(list, context));
             float rise = dp(context, 22);
             for (int i = 0; i < Math.min(16, list.getChildCount()); i++) {
                 android.view.View row = list.getChildAt(i);
@@ -801,6 +848,28 @@ public final class ZaloUi {
         Dialog dialog = new Dialog(context);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         boolean[] decided = { false };
+        dialog.setOnCancelListener(view -> {
+            if (decided[0]) return;
+            decided[0] = true;
+            if (onNegative != null) onNegative.run();
+        });
+        dialog.setContentView(confirmBox(context, darkMode, title, message, negative, positive, dialog::cancel, () -> {
+            if (decided[0]) return;
+            decided[0] = true;
+            dialog.dismiss();
+            onPositive.run();
+        }));
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(0x00000000));
+        dialog.show();
+        int width = Math.min(context.getResources().getDisplayMetrics().widthPixels - dp(context, 48), dp(context, 320));
+        window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        return dialog;
+    }
+
+    /** What {@link #confirm} shows, without its dialog. */
+    public static LinearLayout confirmBox(Context context, boolean darkMode, String title, String message,
+            String negative, String positive, Runnable onNegative, Runnable onPositive) {
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 16));
@@ -831,25 +900,9 @@ public final class ZaloUi {
         nowParams.leftMargin = dp(context, 8);
         actions.addView(now, nowParams);
         box.addView(actions);
-        later.setOnClickListener(view -> dialog.cancel());
-        now.setOnClickListener(view -> {
-            if (decided[0]) return;
-            decided[0] = true;
-            dialog.dismiss();
-            onPositive.run();
-        });
-        dialog.setOnCancelListener(view -> {
-            if (decided[0]) return;
-            decided[0] = true;
-            if (onNegative != null) onNegative.run();
-        });
-        dialog.setContentView(box);
-        Window window = dialog.getWindow();
-        window.setBackgroundDrawable(new ColorDrawable(0x00000000));
-        dialog.show();
-        int width = Math.min(context.getResources().getDisplayMetrics().widthPixels - dp(context, 48), dp(context, 320));
-        window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-        return dialog;
+        later.setOnClickListener(view -> onNegative.run());
+        now.setOnClickListener(view -> onPositive.run());
+        return box;
     }
 
     /** A tinted strip with an info icon, a message and one action button, for the top of a page. */
@@ -980,19 +1033,6 @@ public final class ZaloUi {
                 outline.setRoundRect(0, 0, target.getWidth(), target.getHeight(), radiusPx);
             }
         });
-    }
-
-    /** {start, end, on-header} of Zalo's classic header (blue, or the Custom accent gradient), for drawn previews. */
-    public static int[] classicHeader(Context context, boolean darkMode) {
-        int[] accent = darkMode ? null : accentHeader();
-        if (accent != null) return accent;
-        int fill = headerColor(context, darkMode);
-        return new int[] { fill, fill, 0xFFFFFFFF };
-    }
-
-    /** {fill, on-header} of Modern UI's flat header, for drawn previews. */
-    public static int[] flatHeader(Context context, boolean darkMode) {
-        return new int[] { flatHeaderColor(context, darkMode), textColor(context, darkMode) };
     }
 
     /** {start, end, on-header} of the accented light header, or null for the stock blue header. */
