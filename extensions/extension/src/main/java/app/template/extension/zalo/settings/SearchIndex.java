@@ -313,21 +313,21 @@ public final class SearchIndex {
         add(113, "compact_mini_chat", "chat", "Mini chat nhỏ gọn", "Compact mini chat", NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT, Location.CHAT);
         add(115, "call_live_updates", "notif", "Cuộc gọi trên Live Update", "Calls in Live Updates", NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES, Location.CALLS);
         add(79, "feed_zalo_video", "video", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.FEED);
-        add(205, "glass_tab_labels", "glass", "Luôn hiện tên tab", "Always show tab labels", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.LIQUID);
-        add(190, "glass_tab_style", "glass", "Kiểu thanh tab", "Tab bar style", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.LIQUID);
+        add(205, "glass_tab_labels", "tag_horizontal", "Luôn hiện tên tab", "Always show tab labels", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.LIQUID);
+        add(190, "glass_tab_style", "nav_tabs", "Kiểu thanh tab", "Tab bar style", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.LIQUID);
         add(191, "glass_dialogs", "glass", "Hộp thoại kính", "Glass dialogs", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
-        add(192, "glass_blur", "glass", "Độ mờ nền", "Dialog blur", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
-        add(193, "glass_opacity", "glass", "Độ đục", "Dialog opacity", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
-        add(194, "glass_corner", "glass", "Bo góc", "Corner radius", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
+        add(192, "glass_blur", "photo", "Độ mờ nền", "Dialog blur", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
+        add(193, "glass_opacity", "status", "Độ đục", "Dialog opacity", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
+        add(194, "glass_corner", "edit", "Bo góc", "Corner radius", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
         add(195, "glass_send", "chat", "Tin nhắn bay khi gửi", "Fly on send", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
         add(196, "motion_rows", "setting", "Hoạt ảnh danh sách", "List animation", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
-        add(197, "motion_dialog", "setting", "Hoạt ảnh hộp thoại", "Dialog animation", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
-        add(198, "motion_screen", "setting", "Hoạt ảnh màn hình", "Screen animation", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
+        add(197, "motion_dialog", "progress", "Hoạt ảnh hộp thoại", "Dialog animation", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
+        add(198, "motion_screen", "auto_clockwise", "Hoạt ảnh màn hình", "Screen animation", NezumiSettingsPage.FEATURE_GLASS_EVERYWHERE, Location.LIQUID);
         add(199, "screen_privacy", "shield", "Chặn chụp màn hình", "Privacy screen", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
         add(200, "screen_awake", "clock", "Giữ màn hình sáng", "Keep screen on", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
         add(201, "screen_high_refresh", "quality", "Tần số quét cao nhất", "Highest refresh rate", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
         add(202, "screen_gray", "palette", "Đen trắng", "Grayscale", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
-        add(203, "screen_warm", "palette", "Lọc ánh sáng xanh", "Warm night filter", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
+        add(203, "screen_warm", "paint_brush", "Lọc ánh sáng xanh", "Warm night filter", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
         add(204, "screen_immersive", "full_view", "Ẩn thanh điều hướng", "Hide navigation bar", NezumiSettingsPage.FEATURE_SCREEN_EXTRAS, Location.LIQUID);
     }
 
